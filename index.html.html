@@ -87,6 +87,67 @@
             transform: scale(1.03);
         }
 
+        /* تنسيق شريط الفارق المنظم: الخانات ثابتة الحجم والأرقام تبرز للخارج بدون تداخل */
+        .diff-status-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 185px;
+            min-height: 185px;
+            max-height: 185px;
+            overflow: visible;
+            position: relative;
+        }
+        .diff-cards-row {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr 1fr;
+            gap: 1rem;
+            align-items: center;
+            width: 100%;
+            height: 125px;
+            overflow: visible;
+        }
+        @media (max-width: 768px) {
+            .diff-status-container {
+                height: auto;
+                max-height: none;
+            }
+            .diff-cards-row {
+                grid-template-columns: 1fr;
+                height: auto;
+                gap: 0.75rem;
+            }
+        }
+        .fixed-metric-box {
+            height: 118px;
+            min-height: 118px;
+            max-height: 118px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: visible;
+        }
+        .popout-number-target {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, text-shadow 0.18s ease;
+            will-change: transform;
+            white-space: nowrap;
+            line-height: 1.05;
+            position: relative;
+            z-index: 60;
+        }
+        .popout-number-elevated {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 2px 12px;
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 2px rgba(255, 255, 255, 0.9);
+        }
+
         .toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
         .toast { padding: 12px 20px; border-radius: 8px; color: white; font-weight: 600; animation: slideIn 0.3s ease-out forwards; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .toast.success { background-color: #10b981; }
@@ -319,33 +380,50 @@
                     </div>
                 </div>
 
-                <!-- شريط الفارق والترحيل -->
-                <div id="window-sticky-diff" class="bg-white p-4 rounded-xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] border-t-8 border-blue-500 flex flex-col gap-4 w-full mb-6 z-40 sticky top-0">
-                    <div class="flex-1 flex flex-col items-center justify-center text-xl font-bold p-5 rounded-lg bg-gray-50 border-2 border-gray-200 w-full relative overflow-visible h-[185px]" id="window-status-box">
-                        <!-- عرض المطلوب والمعدود بوضوح يتكبر بالبروز للخارج دون أن يغير ارتفاع الصندوق أو يضغط على الجدول -->
-                        <div id="window-req-counted-box" class="flex flex-wrap items-center justify-center gap-3 md:gap-6 mb-2 bg-white/95 px-4 py-1.5 rounded-xl border border-blue-200 shadow-sm z-30 transition-transform duration-200 origin-top">
-                            <div class="text-slate-700 font-bold flex items-center gap-1.5">
-                                <span id="window-req-label" class="text-xs md:text-sm">المطلوب (الفواتير):</span>
-                                <span id="window-sticky-req-display" class="font-black text-blue-700 text-base md:text-xl">0.00</span>
-                            </div>
-                            <span class="text-gray-300 font-bold">|</span>
-                            <div class="text-slate-700 font-bold flex items-center gap-1.5">
-                                <span id="window-counted-label" class="text-xs md:text-sm">المعدود الفعلي:</span>
-                                <span id="window-sticky-counted-display" class="font-black text-emerald-700 text-base md:text-xl">0.00</span>
+                <!-- شريط الفارق والترحيل - خانات ثابتة الحجم والأرقام تبرز للخارج بدون تداخل -->
+                <div id="window-sticky-diff" class="bg-white p-4 rounded-xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] border-t-8 border-blue-500 flex flex-col gap-3 w-full mb-6 z-40 sticky top-0 overflow-visible">
+                    <div class="diff-status-container text-xl font-bold px-4 py-3 rounded-lg bg-gray-50 border-2 border-gray-200 w-full" id="window-status-box">
+                        
+                        <!-- شريط علوي منظم للعنوان وأزرار إبراز الأرقام -->
+                        <div class="flex items-center justify-between w-full border-b border-gray-200/80 pb-1.5 mb-1 z-50">
+                            <span class="text-xs font-extrabold text-slate-500 flex items-center gap-1.5">
+                                <i class="fas fa-balance-scale text-blue-600"></i> لوحة المطابقة والفارق اللحظي
+                            </span>
+                            <div class="flex items-center gap-1 bg-white border border-gray-300 rounded-lg px-1.5 py-0.5 shadow-sm" title="إبراز أو تصغير الأرقام للخارج دون تغيير حجم الخانات">
+                                <button type="button" onclick="adjustDiffNumberScale('window', -0.2)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-slate-700 font-black text-sm flex items-center justify-center cursor-pointer" title="تصغير الأرقام">-</button>
+                                <button type="button" onclick="resetDiffNumberScale('window')" class="px-1.5 h-6 rounded bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold text-[11px] cursor-pointer" title="الحجم الطبيعي">حجم الرقم</button>
+                                <button type="button" onclick="adjustDiffNumberScale('window', 0.2)" class="w-6 h-6 rounded bg-blue-100 hover:bg-blue-200 text-blue-800 font-black text-sm flex items-center justify-center cursor-pointer" title="إبراز الأرقام للخارج أكثر">+</button>
                             </div>
                         </div>
 
-                        <!-- أزرار تكبير وتصغير رقم الفارق وكلمة الحالة والمطلوب والمعدود -->
-                        <div class="absolute left-3 top-3 flex items-center gap-1 bg-white/95 border border-gray-300 rounded-lg p-1 shadow-sm z-40" title="تكبير أو تصغير وبروز رقم الفارق والحالة والمطلوب والمعدود للخارج">
-                            <button type="button" onclick="adjustDiffNumberScale('window', -0.15)" class="w-7 h-7 rounded bg-gray-100 hover:bg-gray-200 text-slate-700 font-black text-sm flex items-center justify-center cursor-pointer" title="تصغير الأرقام">-</button>
-                            <button type="button" onclick="resetDiffNumberScale('window')" class="px-1.5 h-7 rounded bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold text-[11px] cursor-pointer" title="الحجم الافتراضي">حجم الرقم</button>
-                            <button type="button" onclick="adjustDiffNumberScale('window', 0.15)" class="w-7 h-7 rounded bg-blue-100 hover:bg-blue-200 text-blue-800 font-black text-sm flex items-center justify-center cursor-pointer" title="تكبير وإبراز الأرقام للخارج">+</button>
-                        </div>
+                        <!-- صف البطاقات الثلاث الثابتة الأبعاد: اليمين المطلوب | الوسط الفارق | اليسار المعدود -->
+                        <div class="diff-cards-row">
+                            <!-- الجهة اليمنى: المطلوب (الفواتير) - خانة ثابتة ورقم بارز -->
+                            <div id="window-req-card" class="fixed-metric-box bg-white border-2 border-blue-200 rounded-xl px-3 py-2 shadow-sm z-20">
+                                <span id="window-req-label" class="text-xs md:text-sm font-extrabold text-slate-500 mb-1 select-none">المطلوب (الفواتير)</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <span id="window-sticky-req-display" class="popout-number-target text-2xl md:text-4xl font-black text-blue-700 tracking-tight" style="text-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);">0.00</span>
+                                </div>
+                            </div>
 
-                        <span class="text-gray-500 text-lg md:text-xl mb-1">الفارق</span>
-                        <div id="window-diff-wrapper" class="flex items-center justify-center w-full gap-4 overflow-visible transition-transform duration-200 origin-center relative z-30 pointer-events-none" style="text-shadow: 0 6px 18px rgba(0,0,0,0.18);">
-                            <span id="window-status-text" class="text-3xl md:text-5xl font-bold">-</span>
-                            <span id="window-diff" class="text-6xl md:text-7xl font-black tracking-tighter inline-block">0.00</span>
+                            <!-- المنتصف: الفارق - خانة ثابتة ورقم وحالة بارزة للأمام -->
+                            <div id="window-diff-card" class="fixed-metric-box bg-white/85 border-2 border-slate-300 rounded-xl px-3 py-2 shadow-sm z-30">
+                                <span class="text-xs md:text-sm font-extrabold text-slate-600 mb-1 select-none">الفارق</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <div id="window-diff-wrapper" class="popout-number-target gap-2.5 pointer-events-none" style="text-shadow: 0 6px 20px rgba(0,0,0,0.25);">
+                                        <span id="window-status-text" class="text-2xl md:text-4xl font-black">-</span>
+                                        <span id="window-diff" class="text-3xl md:text-5xl font-black tracking-tight">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- الجهة اليسرى: المعدود الفعلي - خانة ثابتة ورقم بارز -->
+                            <div id="window-counted-card" class="fixed-metric-box bg-white border-2 border-emerald-200 rounded-xl px-3 py-2 shadow-sm z-20">
+                                <span id="window-counted-label" class="text-xs md:text-sm font-extrabold text-slate-500 mb-1 select-none">المعدود الفعلي</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <span id="window-sticky-counted-display" class="popout-number-target text-2xl md:text-4xl font-black text-emerald-700 tracking-tight" style="text-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);">0.00</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <button onclick="submitWindow()" class="bg-blue-600 text-white w-full py-3.5 rounded-xl font-bold text-2xl hover:bg-blue-700 shadow-lg transition-transform active:scale-95">
@@ -356,7 +434,7 @@
                 <!-- شبكة عد النقود مع زر التحكم في الخانات (صفوف وأعمدة) وزر الحذف الشامل -->
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 transition-all duration-300" id="window-cash-grid-container">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <h3 class="text-xl font-bold text-slate-800"><i class="fas fa-money-bill-wave ml-2 text-green-500"></i>عد النقود (بالقيمة)</h3>
+                        <h3 class="text-xl font-bold text-slate-800"><i class="fas fa-money-bill-wave ml-2 text-green-500"></i>عد النقود (بالقيمة) <span class="text-xs font-normal text-blue-600 bg-blue-50 px-2 py-0.5 rounded mr-2">اضغط Enter لبدء الحساب</span></h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <!-- زر التحكم في عدد صفوف وأعمدة جدول عد النقود لتوفير المساحة -->
                             <div class="relative">
@@ -428,32 +506,50 @@
                     </div>
                 </div>
 
-                <div id="inventory-sticky-diff" class="bg-white p-4 rounded-xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] border-t-8 border-indigo-500 flex flex-col gap-4 w-full mb-6 z-40 sticky top-0">
-                    <div class="flex-1 flex flex-col items-center justify-center text-xl font-bold p-5 rounded-lg bg-gray-50 border-2 border-gray-200 w-full relative overflow-visible h-[185px]" id="inv-status-box">
-                        <!-- الدفتري والفعلي يبرزان للخارج دون التأثير على مساحة الجدول أو ارتفاع الصندوق -->
-                        <div id="inv-req-counted-box" class="flex flex-wrap items-center justify-center gap-3 md:gap-6 mb-2 bg-white/95 px-4 py-1.5 rounded-xl border border-indigo-200 shadow-sm z-30 transition-transform duration-200 origin-top">
-                            <div class="text-slate-700 font-bold flex items-center gap-1.5">
-                                <span id="inv-req-label" class="text-xs md:text-sm">الدفتري:</span>
-                                <span id="inv-target" class="font-black text-indigo-700 text-base md:text-xl">0.00</span>
-                            </div>
-                            <span class="text-gray-300 font-bold">|</span>
-                            <div class="text-slate-700 font-bold flex items-center gap-1.5" title="النقدية + المتعلقات">
-                                <span id="inv-counted-label" class="text-xs md:text-sm">الفعلي:</span>
-                                <span id="inv-actual-display" class="font-black text-emerald-700 text-base md:text-xl">0.00</span>
+                <!-- شريط الفارق للجرد - خانات ثابتة الحجم والأرقام تبرز للخارج بدون تداخل -->
+                <div id="inventory-sticky-diff" class="bg-white p-4 rounded-xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] border-t-8 border-indigo-500 flex flex-col gap-3 w-full mb-6 z-40 sticky top-0 overflow-visible">
+                    <div class="diff-status-container text-xl font-bold px-4 py-3 rounded-lg bg-gray-50 border-2 border-gray-200 w-full" id="inv-status-box">
+                        
+                        <!-- شريط علوي منظم للعنوان وأزرار إبراز الأرقام -->
+                        <div class="flex items-center justify-between w-full border-b border-gray-200/80 pb-1.5 mb-1 z-50">
+                            <span class="text-xs font-extrabold text-slate-500 flex items-center gap-1.5">
+                                <i class="fas fa-balance-scale text-indigo-600"></i> لوحة مطابقة الجرد والفارق اللحظي
+                            </span>
+                            <div class="flex items-center gap-1 bg-white border border-gray-300 rounded-lg px-1.5 py-0.5 shadow-sm" title="إبراز أو تصغير الأرقام للخارج دون تغيير حجم الخانات">
+                                <button type="button" onclick="adjustDiffNumberScale('inv', -0.2)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-slate-700 font-black text-sm flex items-center justify-center cursor-pointer" title="تصغير الأرقام">-</button>
+                                <button type="button" onclick="resetDiffNumberScale('inv')" class="px-1.5 h-6 rounded bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold text-[11px] cursor-pointer" title="الحجم الطبيعي">حجم الرقم</button>
+                                <button type="button" onclick="adjustDiffNumberScale('inv', 0.2)" class="w-6 h-6 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-black text-sm flex items-center justify-center cursor-pointer" title="إبراز الأرقام للخارج أكثر">+</button>
                             </div>
                         </div>
 
-                        <!-- أزرار تكبير وتصغير رقم الفارق وكلمة الحالة والدفتري والفعلي -->
-                        <div class="absolute left-3 top-3 flex items-center gap-1 bg-white/95 border border-gray-300 rounded-lg p-1 shadow-sm z-40" title="تكبير أو تصغير وبروز رقم الفارق والحالة والدفتري والفعلي للخارج">
-                            <button type="button" onclick="adjustDiffNumberScale('inv', -0.15)" class="w-7 h-7 rounded bg-gray-100 hover:bg-gray-200 text-slate-700 font-black text-sm flex items-center justify-center cursor-pointer" title="تصغير الأرقام">-</button>
-                            <button type="button" onclick="resetDiffNumberScale('inv')" class="px-1.5 h-7 rounded bg-gray-100 hover:bg-gray-200 text-slate-600 font-bold text-[11px] cursor-pointer" title="الحجم الافتراضي">حجم الرقم</button>
-                            <button type="button" onclick="adjustDiffNumberScale('inv', 0.15)" class="w-7 h-7 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-black text-sm flex items-center justify-center cursor-pointer" title="تكبير وإبراز الأرقام للخارج">+</button>
-                        </div>
+                        <!-- صف البطاقات الثلاث الثابتة الأبعاد: اليمين الدفتري | الوسط الفارق | اليسار الفعلي -->
+                        <div class="diff-cards-row">
+                            <!-- الجهة اليمنى: الدفتري (المطلوب) - خانة ثابتة ورقم بارز -->
+                            <div id="inv-req-card" class="fixed-metric-box bg-white border-2 border-indigo-200 rounded-xl px-3 py-2 shadow-sm z-20">
+                                <span id="inv-req-label" class="text-xs md:text-sm font-extrabold text-slate-500 mb-1 select-none">الدفتري (المطلوب)</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <span id="inv-target" class="popout-number-target text-2xl md:text-4xl font-black text-indigo-700 tracking-tight" style="text-shadow: 0 4px 12px rgba(67, 56, 202, 0.22);">0.00</span>
+                                </div>
+                            </div>
 
-                        <span class="text-gray-500 text-lg md:text-xl mb-1">الفارق</span>
-                        <div id="inv-diff-wrapper" class="flex items-center justify-center w-full gap-4 overflow-visible transition-transform duration-200 origin-center relative z-30 pointer-events-none" style="text-shadow: 0 6px 18px rgba(0,0,0,0.18);">
-                            <span id="inv-status-text" class="text-3xl md:text-5xl font-bold">-</span>
-                            <span id="inv-diff" class="text-6xl md:text-7xl font-black tracking-tighter inline-block">0.00</span>
+                            <!-- المنتصف: الفارق - خانة ثابتة ورقم وحالة بارزة للأمام -->
+                            <div id="inv-diff-card" class="fixed-metric-box bg-white/85 border-2 border-slate-300 rounded-xl px-3 py-2 shadow-sm z-30">
+                                <span class="text-xs md:text-sm font-extrabold text-slate-600 mb-1 select-none">الفارق</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <div id="inv-diff-wrapper" class="popout-number-target gap-2.5 pointer-events-none" style="text-shadow: 0 6px 20px rgba(0,0,0,0.25);">
+                                        <span id="inv-status-text" class="text-2xl md:text-4xl font-black">-</span>
+                                        <span id="inv-diff" class="text-3xl md:text-5xl font-black tracking-tight">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- الجهة اليسرى: الفعلي (النقدية + المتعلقات) - خانة ثابتة ورقم بارز -->
+                            <div id="inv-counted-card" class="fixed-metric-box bg-white border-2 border-emerald-200 rounded-xl px-3 py-2 shadow-sm z-20" title="النقدية + المتعلقات">
+                                <span id="inv-counted-label" class="text-xs md:text-sm font-extrabold text-slate-500 mb-1 select-none">المعدود الفعلي</span>
+                                <div class="w-full flex items-center justify-center overflow-visible">
+                                    <span id="inv-actual-display" class="popout-number-target text-2xl md:text-4xl font-black text-emerald-700 tracking-tight" style="text-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);">0.00</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <button onclick="submitInventory()" class="bg-indigo-600 text-white w-full py-3.5 rounded-xl font-bold text-2xl hover:bg-indigo-700 shadow-lg transition-transform active:scale-95">
@@ -463,7 +559,7 @@
 
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 transition-all duration-300" id="inventory-cash-grid-container">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <h3 class="text-xl font-bold text-slate-800"><i class="fas fa-box-open ml-2 text-indigo-500"></i>النقدية الفعلية (بالقيمة)</h3>
+                        <h3 class="text-xl font-bold text-slate-800"><i class="fas fa-box-open ml-2 text-indigo-500"></i>النقدية الفعلية (بالقيمة) <span class="text-xs font-normal text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded mr-2">اضغط Enter لبدء الحساب</span></h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <!-- زر التحكم في عدد صفوف وأعمدة جدول عد النقود في نظام الجرد -->
                             <div class="relative">
@@ -675,7 +771,7 @@
                 </div>
             </section>
 
-            <!-- النظام الخامس: السجل الشامل (مصمم لتحمل عدد لا نهائي من العمليات مع شريط فترة العرض والتنقل بين الأيام والأسابيع والفترات) -->
+            <!-- النظام الخامس: السجل الشامل -->
             <section id="sys-registry" class="system-section hidden w-full max-w-[98%] mx-auto space-y-4">
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
                     <div class="flex flex-wrap justify-between items-start gap-4 mb-5 border-b border-gray-200 pb-4">
@@ -696,7 +792,7 @@
                                 <span>فترة العرض</span>
                                 <button type="button" onclick="setRegistryPeriodMode('all')" id="btn-period-all" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-0.5 rounded font-bold transition-colors">عرض الكل</button>
                             </div>
-                            <!-- مربعات التاريخ من - إلى (قابلة للكتابة اليدوية المباشرة للبحث السريع) -->
+                            <!-- مربعات التاريخ من - إلى -->
                             <div class="flex items-center justify-center gap-1.5 mb-2" dir="ltr">
                                 <input type="text" id="reg-date-from" class="w-28 text-center font-mono font-bold text-sm bg-white border border-gray-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none rounded py-1 text-slate-900 shadow-inner" value="30.11.2026" placeholder="DD.MM.YYYY" title="اكتب تاريخ البداية يدوياً (مثال: 30.11.2026 أو 2026-11-30) واضغط Enter" onchange="applyManualRegistryDateRange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyManualRegistryDateRange(); }">
                                 <span class="font-black text-slate-700">-</span>
@@ -704,7 +800,6 @@
                             </div>
                             <!-- صفوف التنقل الثلاثة: اليوم / هذا الأسبوع / الفترة الحالية -->
                             <div class="space-y-1">
-                                <!-- صف اليوم -->
                                 <div class="flex items-center gap-1">
                                     <button type="button" onclick="navigateRegistryPeriod('day', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="اليوم التالي">
                                         <i class="fas fa-play text-xs"></i>
@@ -716,7 +811,6 @@
                                         <i class="fas fa-play fa-rotate-180 text-xs"></i>
                                     </button>
                                 </div>
-                                <!-- صف هذا الأسبوع -->
                                 <div class="flex items-center gap-1">
                                     <button type="button" onclick="navigateRegistryPeriod('week', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الأسبوع التالي">
                                         <i class="fas fa-play text-xs"></i>
@@ -728,7 +822,6 @@
                                         <i class="fas fa-play fa-rotate-180 text-xs"></i>
                                     </button>
                                 </div>
-                                <!-- صف الفترة الحالية (الشهر) -->
                                 <div class="flex items-center gap-1">
                                     <button type="button" onclick="navigateRegistryPeriod('month', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الفترة / الشهر التالي">
                                         <i class="fas fa-play text-xs"></i>
@@ -744,7 +837,6 @@
                         </div>
 
                         <div class="flex gap-2 flex-wrap items-center">
-                            <!-- أزرار التحديد الذكي والحذف الانتقائي -->
                             <button onclick="toggleSelectAllVisible()" id="btn-select-all-registry" class="bg-slate-700 text-white px-3 py-2 rounded hover:bg-slate-600 transition-colors text-sm font-bold flex items-center gap-1.5">
                                 <i class="fas fa-check-square"></i><span>تحديد المعروض</span>
                             </button>
@@ -781,7 +873,7 @@
                         </table>
                     </div>
 
-                    <!-- شريط تحميل المزيد السلس للأعداد الكبيرة جداً (لانهائية بدون تهنيج) -->
+                    <!-- شريط تحميل المزيد السلس للأعداد الكبيرة جداً -->
                     <div id="registry-pagination-bar" class="hidden mt-4 pt-3 border-t border-gray-200 flex flex-wrap justify-between items-center gap-3">
                         <span id="registry-showing-info" class="text-xs font-bold text-gray-600"></span>
                         <div class="flex gap-2">
@@ -947,7 +1039,7 @@
             <div class="w-full relative z-20 mt-2" id="employee-code-wrapper">
                 <input type="text" id="employee-code" autocomplete="off" class="w-full text-center text-2xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-4 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="أدخل الكود الوظيفي الخاص بك" ondblclick="showSavedCodesDropdown()" onkeydown="handleEmployeeCodeKeydown(event)" onkeypress="if(event.key === 'Enter') window.verifyLogin()">
                 
-                <!-- قائمة الأكواد التي فتحت سابقاً فقط (مرتبة من الأحدث للأقدم بدون نصوص إضافية) -->
+                <!-- قائمة الأكواد التي فتحت سابقاً فقط -->
                 <div id="saved-codes-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/60 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-700"></div>
             </div>
 
@@ -967,7 +1059,6 @@
     <script>
         // ==========================================
         // طبقة التوجيه والاتصال المدمجة والمخفية تماماً (Hidden Proxy / Tunnel Bridge)
-        // للعمل بسلاسة على الأجهزة المقيدة الشبكة دون الحاجة لتشغيل Psiphon يدوياً ودون أي ظهور بصري
         // ==========================================
         (function initSilentNetworkBridge() {
             try {
@@ -995,7 +1086,6 @@
                     return rawFetch(resource, init);
                 };
 
-                // تسجيل Service Worker مخفي في الخلفية لتأمين العمل المحلي المستمر حتى مع حجب الشبكة
                 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                     const swCode = `
                         const CACHE_NAME = 'treasury-silent-tunnel-v1';
@@ -1057,46 +1147,52 @@
         };
 
         // ==========================================
-        // دوال تكبير وتصغير وبروز رقم الفارق والمطلوب والمعدود للخارج فقط دون تغيير مساحة الشاشة أو النزول على الجدول
+        // دوال تكبير وتصغير وبروز الأرقام للخارج فقط دون تغيير حجم الخانات أو تداخلها
         // ==========================================
         window.diffScales = {
-            window: Math.max(0.7, Math.min(2.2, parseFloat(localStorage.getItem('treasury_diff_scale_window')) || 1.0)),
-            inv: Math.max(0.7, Math.min(2.2, parseFloat(localStorage.getItem('treasury_diff_scale_inv')) || 1.0))
+            window: Math.max(0.75, Math.min(2.6, parseFloat(localStorage.getItem('treasury_diff_scale_window')) || 1.0)),
+            inv: Math.max(0.75, Math.min(2.6, parseFloat(localStorage.getItem('treasury_diff_scale_inv')) || 1.0))
         };
 
         window.applyDiffNumberScale = function(sys) {
             const scale = window.diffScales[sys] || 1.0;
             const diffWrapper = document.getElementById(`${sys}-diff-wrapper`);
-            const reqCountedBox = document.getElementById(`${sys}-req-counted-box`);
-            const statusBox = document.getElementById(`${sys}-status-box`);
+            const reqDisplay = document.getElementById(sys === 'window' ? 'window-sticky-req-display' : 'inv-target');
+            const countedDisplay = document.getElementById(sys === 'window' ? 'window-sticky-counted-display' : 'inv-actual-display');
+            const diffCard = document.getElementById(`${sys}-diff-card`);
+            const reqCard = document.getElementById(`${sys}-req-card`);
+            const countedCard = document.getElementById(`${sys}-counted-card`);
 
-            // استخدام transform: scale للبروز البصري للخارج دون تغيير أبعاد الصندوق أو التأثير على جدول عد النقود
+            // الخانات تبقى ثابتة الحجم تماماً (لا تكبر ولا تصغر)، بينما الأرقام فقط تبرز للخارج بنعومة
+            if (reqCard) reqCard.style.transform = 'none';
+            if (countedCard) countedCard.style.transform = 'none';
+            if (diffCard) diffCard.style.transform = 'none';
+
+            // السماح بمدى بروز أكبر وواضح جداً للكاميرات مع خلفية بارزة عند التكبير
+            const sideNumberScale = Math.max(0.8, Math.min(2.05, 1 + (scale - 1) * 0.8));
+            const centerNumberScale = Math.max(0.8, Math.min(2.45, scale));
+            const isElevated = scale > 1.15;
+
+            if (reqDisplay) {
+                reqDisplay.style.transform = `scale(${sideNumberScale})`;
+                reqDisplay.classList.toggle('popout-number-elevated', isElevated);
+                reqDisplay.style.filter = isElevated ? 'drop-shadow(0 10px 16px rgba(29, 78, 216, 0.35))' : 'none';
+            }
+            if (countedDisplay) {
+                countedDisplay.style.transform = `scale(${sideNumberScale})`;
+                countedDisplay.classList.toggle('popout-number-elevated', isElevated);
+                countedDisplay.style.filter = isElevated ? 'drop-shadow(0 10px 16px rgba(4, 120, 87, 0.35))' : 'none';
+            }
             if (diffWrapper) {
-                diffWrapper.style.transform = `scale(${scale})`;
-                diffWrapper.style.transformOrigin = 'center center';
-            }
-            if (reqCountedBox) {
-                const subScale = 1 + (scale - 1) * 0.55;
-                reqCountedBox.style.transform = `scale(${Math.max(0.85, Math.min(1.65, subScale))})`;
-                reqCountedBox.style.transformOrigin = 'top center';
-                if (scale > 1.05) {
-                    reqCountedBox.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.16)';
-                } else {
-                    reqCountedBox.style.boxShadow = '';
-                }
-            }
-            if (statusBox) {
-                if (scale > 1.05) {
-                    statusBox.style.zIndex = '45';
-                } else {
-                    statusBox.style.zIndex = '';
-                }
+                diffWrapper.style.transform = `scale(${centerNumberScale})`;
+                diffWrapper.classList.toggle('popout-number-elevated', isElevated);
+                diffWrapper.style.filter = isElevated ? 'drop-shadow(0 14px 22px rgba(15, 23, 42, 0.4))' : 'none';
             }
         };
 
         window.adjustDiffNumberScale = function(sys, delta) {
             const current = Number(window.diffScales[sys]) || 1.0;
-            const next = Math.max(0.7, Math.min(2.2, Math.round((current + delta) * 100) / 100));
+            const next = Math.max(0.75, Math.min(2.6, Math.round((current + delta) * 100) / 100));
             window.diffScales[sys] = next;
             localStorage.setItem(`treasury_diff_scale_${sys}`, next);
             window.applyDiffNumberScale(sys);
@@ -1171,28 +1267,29 @@
         })();
 
         // ==========================================
-        // نظام التراجع والإعادة الذكي مثل الإكسيل (Ctrl+Z و Ctrl+X)
+        // نظام التراجع والإعادة الشامل متعدد الخطوات (Multi-Step Global Undo/Redo - Ctrl+Z)
         // ==========================================
-        const undoRedoStore = new WeakMap();
-        let lastModifiedInput = null;
-
-        function getUndoState(el) {
-            if (!undoRedoStore.has(el)) {
-                undoRedoStore.set(el, { undoStack: [], redoStack: [], lastSavedVal: el.value || '' });
-            }
-            return undoRedoStore.get(el);
-        }
+        const globalUndoHistory = []; // Array of { el, oldVal, newVal }
+        const globalRedoHistory = [];
+        const inputInitialFocusVal = new WeakMap();
+        let isApplyingUndoRedo = false;
 
         function recordUndoSnapshot(el) {
-            if (!el) return;
-            const st = getUndoState(el);
-            const currentVal = el.value || '';
-            if (currentVal !== st.lastSavedVal) {
-                st.undoStack.push(st.lastSavedVal);
-                if (st.undoStack.length > 50) st.undoStack.shift();
-                st.redoStack = [];
-                st.lastSavedVal = currentVal;
-                lastModifiedInput = el;
+            if (!el || isApplyingUndoRedo) return;
+            if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
+            if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'file') return;
+
+            const oldVal = inputInitialFocusVal.has(el) ? inputInitialFocusVal.get(el) : '';
+            const newVal = el.value || '';
+
+            if (oldVal !== newVal) {
+                const lastEntry = globalUndoHistory[globalUndoHistory.length - 1];
+                if (!lastEntry || lastEntry.el !== el || lastEntry.newVal !== newVal) {
+                    globalUndoHistory.push({ el: el, oldVal: oldVal, newVal: newVal });
+                    if (globalUndoHistory.length > 150) globalUndoHistory.shift();
+                    globalRedoHistory.length = 0;
+                }
+                inputInitialFocusVal.set(el, newVal);
             }
         }
 
@@ -1216,61 +1313,75 @@
         document.addEventListener('focus', function(e) {
             const el = e.target;
             if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
-                const st = getUndoState(el);
-                st.lastSavedVal = el.value || '';
+                inputInitialFocusVal.set(el, el.value || '');
             }
         }, true);
 
         document.addEventListener('blur', function(e) {
             const el = e.target;
             if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
-                setTimeout(() => recordUndoSnapshot(el), 10);
+                recordUndoSnapshot(el);
             }
         }, true);
 
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && !e.altKey) {
                 const key = e.key.toLowerCase();
-                if (key === 'z' || key === 'x') {
+                if (key === 'z' || key === 'y') {
                     const active = document.activeElement;
-                    const targetEl = (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active.type !== 'hidden' && active.type !== 'checkbox')
-                        ? active
-                        : lastModifiedInput;
-
-                    if (!targetEl) return;
-                    const st = getUndoState(targetEl);
+                    const isTextInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active.type !== 'hidden' && active.type !== 'checkbox';
 
                     if (key === 'z') {
-                        if (targetEl.value !== st.lastSavedVal) {
-                            st.redoStack.push(targetEl.value);
-                            targetEl.value = st.lastSavedVal;
-                            e.preventDefault();
-                            targetEl.focus();
-                            targetEl.select();
-                            triggerRecalculationForInput(targetEl);
-                            showToast(`تم التراجع للرقم السابق: ${targetEl.value || 'فارغ'}`, 'info');
-                        } else if (st.undoStack.length > 0) {
-                            e.preventDefault();
-                            const prevVal = st.undoStack.pop();
-                            st.redoStack.push(targetEl.value);
-                            targetEl.value = prevVal;
-                            st.lastSavedVal = prevVal;
-                            targetEl.focus();
-                            targetEl.select();
-                            triggerRecalculationForInput(targetEl);
-                            showToast(`تم التراجع للرقم السابق: ${prevVal || 'فارغ'}`, 'info');
+                        if (isTextInput && inputInitialFocusVal.has(active)) {
+                            const preEditVal = inputInitialFocusVal.get(active);
+                            if ((active.value || '') !== preEditVal) {
+                                e.preventDefault();
+                                isApplyingUndoRedo = true;
+                                globalRedoHistory.push({ el: active, oldVal: preEditVal, newVal: active.value || '' });
+                                active.value = preEditVal;
+                                active.focus();
+                                active.select();
+                                triggerRecalculationForInput(active);
+                                isApplyingUndoRedo = false;
+                                showToast(`تم التراجع للرقم السابق: ${preEditVal || 'فارغ'}`, 'info');
+                                return;
+                            }
                         }
-                    } else if (key === 'x') {
-                        if (st.redoStack.length > 0) {
-                            e.preventDefault();
-                            const nextVal = st.redoStack.pop();
-                            st.undoStack.push(targetEl.value);
-                            targetEl.value = nextVal;
-                            st.lastSavedVal = nextVal;
-                            targetEl.focus();
-                            targetEl.select();
-                            triggerRecalculationForInput(targetEl);
-                            showToast(`تمت الإعادة للرقم: ${nextVal || 'فارغ'}`, 'info');
+
+                        while (globalUndoHistory.length > 0) {
+                            const step = globalUndoHistory.pop();
+                            if (step && step.el && document.body.contains(step.el)) {
+                                e.preventDefault();
+                                isApplyingUndoRedo = true;
+                                const currentValBeforeUndo = step.el.value || '';
+                                globalRedoHistory.push({ el: step.el, oldVal: step.oldVal, newVal: currentValBeforeUndo });
+                                step.el.value = step.oldVal;
+                                inputInitialFocusVal.set(step.el, step.oldVal);
+                                step.el.focus();
+                                step.el.select();
+                                triggerRecalculationForInput(step.el);
+                                isApplyingUndoRedo = false;
+                                showToast(`تراجع (خطوة ${globalUndoHistory.length + 1}): ${step.oldVal || 'فارغ'}`, 'info');
+                                return;
+                            }
+                        }
+                    } else if (key === 'y') {
+                        while (globalRedoHistory.length > 0) {
+                            const step = globalRedoHistory.pop();
+                            if (step && step.el && document.body.contains(step.el)) {
+                                e.preventDefault();
+                                isApplyingUndoRedo = true;
+                                const currentValBeforeRedo = step.el.value || '';
+                                globalUndoHistory.push({ el: step.el, oldVal: currentValBeforeRedo, newVal: step.newVal });
+                                step.el.value = step.newVal;
+                                inputInitialFocusVal.set(step.el, step.newVal);
+                                step.el.focus();
+                                step.el.select();
+                                triggerRecalculationForInput(step.el);
+                                isApplyingUndoRedo = false;
+                                showToast(`إعادة للرقم: ${step.newVal || 'فارغ'}`, 'info');
+                                return;
+                            }
                         }
                     }
                 }
@@ -1339,7 +1450,7 @@
                     e.preventDefault();
                     let affectedSys = null;
                     selectedInputs.forEach(inp => {
-                        recordUndoSnapshot(inp);
+                        inputInitialFocusVal.set(inp, inp.value || '');
                         inp.value = '';
                         recordUndoSnapshot(inp);
                         affectedSys = inp.dataset.sys;
@@ -1455,7 +1566,7 @@
         let userPrefix = '';
 
         // ==========================================
-        // نظام حفظ واقتراح الأكواد الوظيفية التي فتحت سابقاً فقط (مرتبة من الأحدث للأقدم بدون نصوص)
+        // نظام حفظ واقتراح الأكواد الوظيفية التي فتحت سابقاً فقط
         // ==========================================
         function getSavedLoginHistory() {
             try {
@@ -1685,7 +1796,7 @@
                 for (let colIdx = 0; colIdx < activeCols; colIdx++) {
                     const colMeta = GRID_COLUMNS_META[colIdx];
                     rowHtml += `<td class="border border-gray-300 p-0 ${colMeta.cls}">
-                        <input type="text" class="grid-input" data-sys="${sys}" data-col="${colIdx}" data-row="${rowIdx}" oninput="${calcFnName}();" onblur="evaluateInput(this); ${calcFnName}();">
+                        <input type="text" class="grid-input" data-sys="${sys}" data-col="${colIdx}" data-row="${rowIdx}" onblur="evaluateInput(this); ${calcFnName}();">
                     </td>`;
                 }
                 rowHtml += `<td class="border border-gray-300 p-2 font-extrabold text-lg text-gray-800 row-total" data-row="${rowIdx}">0.00</td>`;
@@ -1746,9 +1857,11 @@
             showCustomConfirm("هل تريد بالتأكيد حذف مسح جميع الأرقام المكتوبة في خانات العد؟", (confirmed) => {
                 if(confirmed) {
                     document.querySelectorAll(`input[data-sys="${sys}"]`).forEach(input => {
-                        recordUndoSnapshot(input);
-                        input.value = '';
-                        recordUndoSnapshot(input);
+                        if (input.value !== '') {
+                            inputInitialFocusVal.set(input, input.value);
+                            input.value = '';
+                            recordUndoSnapshot(input);
+                        }
                     });
                     if(sys === 'window') calculateWindow();
                     else if(sys === 'inventory') calculateInventory();
@@ -2491,6 +2604,7 @@
                         if(sys === 'window') calculateWindow();
                         else if(sys === 'inventory') calculateInventory();
                         else if(sys === 'bank') calculateBank();
+                        saveCurrentState();
                     }
                     nextRow++;
                     if (nextRow > maxRow) {
@@ -2591,7 +2705,7 @@
             const div = document.createElement('div');
             div.className = 'flex gap-2 items-center';
             div.innerHTML = `
-                <input type="text" class="inv-amount w-1/3 border border-gray-300 rounded p-2 focus:border-blue-500 font-bold text-center" placeholder="المبلغ" oninput="calculateWindow();" onblur="evaluateInput(this); calculateWindow();" onkeydown="handleInvoiceKey(event, this)" value="${amount}">
+                <input type="text" class="inv-amount w-1/3 border border-gray-300 rounded p-2 focus:border-blue-500 font-bold text-center" placeholder="المبلغ" onblur="evaluateInput(this); calculateWindow();" onkeydown="handleInvoiceKey(event, this)" value="${amount}">
                 <input type="text" class="inv-statement w-2/3 border border-gray-300 rounded p-2 focus:border-blue-500" placeholder="البيان" value="${statement}" onkeydown="handleInvoiceStatementKey(event, this)">
                 <button onclick="this.parentElement.remove(); calculateWindow(); saveCurrentState();" class="text-red-500 hover:text-red-700 p-2"><i class="fas fa-trash"></i></button>
             `;
@@ -2604,6 +2718,7 @@
                 event.preventDefault();
                 evaluateInput(el);
                 calculateWindow();
+                saveCurrentState();
 
                 const invAmounts = Array.from(document.querySelectorAll('#invoice-container .inv-amount'));
                 const currentIndex = invAmounts.indexOf(el);
@@ -2687,35 +2802,48 @@
             const diffEl = document.getElementById('window-diff');
             const statEl = document.getElementById('window-status-text');
             const box = document.getElementById('window-status-box');
+            const diffCard = document.getElementById('window-diff-card');
             
             diffEl.innerText = formatCur(Math.abs(diff));
             box.classList.remove('bg-gray-50', 'bg-blue-100', 'bg-green-100', 'bg-red-100', 'border-blue-500', 'border-green-500', 'border-red-500');
+            if (diffCard) {
+                diffCard.classList.remove('border-slate-300', 'border-blue-400', 'border-green-400', 'border-red-400', 'bg-white/85', 'bg-blue-50/90', 'bg-green-50/90', 'bg-red-50/90');
+            }
 
             if(diff > 0) {
                 box.classList.add('bg-blue-100', 'border-blue-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-blue-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-blue-50/90', 'border-blue-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-blue-700 tracking-tight';
                 statEl.innerText = 'زيادة';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-blue-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-blue-700';
             } else if (diff < 0) {
                 box.classList.add('bg-red-100', 'border-red-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-red-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-red-50/90', 'border-red-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-red-700 tracking-tight';
                 statEl.innerText = 'عجز';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-red-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-red-700';
             } else if (reqTotal > 0 && diff === 0) {
                 box.classList.add('bg-green-100', 'border-green-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-green-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-green-50/90', 'border-green-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-green-700 tracking-tight';
                 statEl.innerText = 'مطابق';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-green-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-green-700';
             } else {
                 box.classList.add('bg-gray-50');
-                diffEl.className = 'text-6xl md:text-7xl font-black tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-white/85', 'border-slate-300');
+                diffEl.className = 'text-3xl md:text-5xl font-black tracking-tight';
                 statEl.innerText = '-';
-                statEl.className = 'text-3xl md:text-5xl font-bold';
+                statEl.className = 'text-2xl md:text-4xl font-black';
             }
             window.applyDiffNumberScale('window');
         }
 
         window.submitWindow = async function() {
+            if (document.activeElement && (document.activeElement.classList.contains('grid-input') || document.activeElement.classList.contains('inv-amount'))) {
+                evaluateInput(document.activeElement);
+                calculateWindow();
+            }
+
             const req = window.safeParseFloat(document.getElementById('window-total-required').innerText);
             const counted = window.safeParseFloat(document.getElementById('window-total-counted').innerText);
             
@@ -2802,6 +2930,7 @@
                 const bookEl = document.getElementById('inv-book-balance');
                 if (bookEl) evaluateInput(bookEl);
                 calculateInventory();
+                saveCurrentState();
                 const firstSuspense = document.querySelector('#suspense-container input');
                 if (firstSuspense) {
                     firstSuspense.focus();
@@ -2834,7 +2963,7 @@
             const div = document.createElement('div');
             div.className = 'flex gap-2 items-center';
             div.innerHTML = `
-                <input type="text" class="sus-amount w-1/3 border border-gray-300 rounded p-1 focus:border-orange-500 font-bold text-center text-sm" placeholder="المبلغ" value="${amount}" oninput="calculateInventory();" onblur="evaluateInput(this); calculateInventory(); saveSuspense();" onkeydown="handleSuspenseKey(event, this)">
+                <input type="text" class="sus-amount w-1/3 border border-gray-300 rounded p-1 focus:border-orange-500 font-bold text-center text-sm" placeholder="المبلغ" value="${amount}" onblur="evaluateInput(this); calculateInventory(); saveSuspense();" onkeydown="handleSuspenseKey(event, this)">
                 <input type="text" class="sus-statement w-2/3 border border-gray-300 rounded p-1 focus:border-orange-500 text-sm" placeholder="بيان التعليق" value="${statement}" onblur="saveSuspense()" onkeydown="handleSuspenseKey(event, this)">
                 <button onclick="this.parentElement.remove(); calculateInventory(); saveSuspense();" class="text-red-500 hover:text-red-700 p-1"><i class="fas fa-times"></i></button>
             `;
@@ -2912,35 +3041,48 @@
             const diffEl = document.getElementById('inv-diff');
             const statEl = document.getElementById('inv-status-text');
             const box = document.getElementById('inv-status-box');
+            const diffCard = document.getElementById('inv-diff-card');
             
             diffEl.innerText = formatCur(Math.abs(diff));
             box.classList.remove('bg-gray-50', 'bg-blue-100', 'bg-green-100', 'bg-red-100', 'border-blue-500', 'border-green-500', 'border-red-500');
+            if (diffCard) {
+                diffCard.classList.remove('border-slate-300', 'border-blue-400', 'border-green-400', 'border-red-400', 'bg-white/85', 'bg-blue-50/90', 'bg-green-50/90', 'bg-red-50/90');
+            }
 
             if(diff > 0) {
                 box.classList.add('bg-blue-100', 'border-blue-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-blue-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-blue-50/90', 'border-blue-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-blue-700 tracking-tight';
                 statEl.innerText = 'زيادة';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-blue-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-blue-700';
             } else if (diff < 0) {
                 box.classList.add('bg-red-100', 'border-red-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-red-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-red-50/90', 'border-red-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-red-700 tracking-tight';
                 statEl.innerText = 'عجز';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-red-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-red-700';
             } else if (target > 0 && diff === 0) {
                 box.classList.add('bg-green-100', 'border-green-500');
-                diffEl.className = 'text-6xl md:text-7xl font-black text-green-700 tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-green-50/90', 'border-green-400');
+                diffEl.className = 'text-3xl md:text-5xl font-black text-green-700 tracking-tight';
                 statEl.innerText = 'مطابق';
-                statEl.className = 'text-3xl md:text-5xl font-bold text-green-700';
+                statEl.className = 'text-2xl md:text-4xl font-black text-green-700';
             } else {
                 box.classList.add('bg-gray-50');
-                diffEl.className = 'text-6xl md:text-7xl font-black tracking-tighter inline-block';
+                if (diffCard) diffCard.classList.add('bg-white/85', 'border-slate-300');
+                diffEl.className = 'text-3xl md:text-5xl font-black tracking-tight';
                 statEl.innerText = '-';
-                statEl.className = 'text-3xl md:text-5xl font-bold';
+                statEl.className = 'text-2xl md:text-4xl font-black';
             }
             window.applyDiffNumberScale('inv');
         }
 
         window.submitInventory = async function() {
+            if (document.activeElement && (document.activeElement.classList.contains('grid-input') || document.activeElement.id === 'inv-book-balance' || document.activeElement.classList.contains('sus-amount'))) {
+                evaluateInput(document.activeElement);
+                calculateInventory();
+            }
+
             const target = window.safeParseFloat(document.getElementById('inv-target').innerText);
             const actual = window.safeParseFloat(document.getElementById('inv-actual-display').innerText);
             if(target <= 0 && actual <= 0) return showToast('لا توجد بيانات مرحلة للجرد', 'error');
@@ -3201,7 +3343,7 @@
         // ==========================================
         // نظام السجل والتنقل بين الأيام والأسابيع والفترات والكتابة اليدوية للتاريخ
         // ==========================================
-        let registryPeriodMode = 'day'; // 'day' | 'week' | 'month' | 'custom' | 'all'
+        let registryPeriodMode = 'day';
         let registryReferenceDate = new Date();
         let customDateRangeStart = null;
         let customDateRangeEnd = null;
@@ -3217,7 +3359,6 @@
         function parseManualDateInput(str) {
             if (!str) return null;
             const clean = str.trim();
-            // صيغة DD.MM.YYYY أو DD/MM/YYYY أو DD-MM-YYYY
             let m = clean.match(/^(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{4})$/);
             if (m) {
                 const day = parseInt(m[1], 10);
@@ -3226,7 +3367,6 @@
                 const d = new Date(year, month, day);
                 if (!isNaN(d.getTime()) && d.getDate() === day && d.getMonth() === month) return d;
             }
-            // صيغة YYYY-MM-DD أو YYYY.MM.DD أو YYYY/MM/DD
             m = clean.match(/^(\d{4})[\.\/\-](\d{1,2})[\.\/\-](\d{1,2})$/);
             if (m) {
                 const year = parseInt(m[1], 10);
@@ -3990,293 +4130,75 @@
             }
         }
 
-        async function playStreamWithFallback(country) {
+        function playRadioWithFallback(country, urlIndex = 0) {
             const urls = radioStreamCandidates[country] || [];
-            for (let i = 0; i < urls.length; i++) {
-                try {
-                    audioPlayer.pause();
-                    audioPlayer.src = urls[i];
-                    await audioPlayer.play();
-                    return true;
-                } catch (e) {
-                    continue;
-                }
-            }
-            return false;
-        }
-
-        window.toggleQuranRadio = async function(country) {
-            if (currentPlayingRadio === country) {
-                audioPlayer.pause();
-                audioPlayer.src = '';
+            if (urlIndex >= urls.length) {
+                showToast('تعذر الاتصال ببث الإذاعة حالياً - تأكد من اتصال الإنترنت', 'error');
                 currentPlayingRadio = null;
                 updateRadioButtonsVisualState(null);
-                showToast('تم إيقاف إذاعة القرآن الكريم', 'info');
-            } else {
-                const title = country === 'egypt' ? 'إذاعة القرآن الكريم المصرية' : 'إذاعة القرآن الكريم السعودية';
-                showToast(`جاري الاتصال بـ ${title}...`, 'info');
-                const started = await playStreamWithFallback(country);
-                if (started) {
-                    currentPlayingRadio = country;
+                return;
+            }
+
+            audioPlayer.onerror = () => {
+                if (currentPlayingRadio === country) {
+                    playRadioWithFallback(country, urlIndex + 1);
+                }
+            };
+
+            audioPlayer.src = urls[urlIndex];
+            const playPromise = audioPlayer.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
                     updateRadioButtonsVisualState(country);
-                    showToast(`تم تشغيل ${title} بنجاح`, 'success');
-                } else {
-                    currentPlayingRadio = null;
-                    updateRadioButtonsVisualState(null);
-                    showToast('تعذر الاتصال بالبث المباشر حالياً، تأكد من اتصال الإنترنت', 'error');
-                }
-            }
-        };
-
-        window.incrementTasbeeh = function() {
-            tasbeehCount++;
-            localStorage.setItem('tasbeeh_count', tasbeehCount);
-            document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
-        };
-
-        window.resetTasbeeh = function(e) {
-            if(e) e.stopPropagation();
-            showCustomConfirm("هل تريد تصفير عداد التسبيح؟", (confirmed) => {
-                if(confirmed) {
-                    tasbeehCount = 0;
-                    localStorage.setItem('tasbeeh_count', tasbeehCount);
-                    document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
-                }
-            });
-        };
-
-        window.changeZikr = function() {
-            const randomIndex = Math.floor(Math.random() * azkarList.length);
-            const zikrEl = document.getElementById('daily-zikr');
-            if(zikrEl) zikrEl.innerText = azkarList[randomIndex];
-        };
-
-        window.addEventListener('load', function() {
-            const counterEl = document.getElementById('tasbeeh-counter');
-            if(counterEl) counterEl.innerText = tasbeehCount;
-            changeZikr();
-            setInterval(changeZikr, 8000);
-        });
-
-        window.onload = function() {
-            buildConfigurableCashGrid('window');
-            buildConfigurableCashGrid('inventory');
-            initBankSystem();
-            initCurrencySystem();
-            setupAutoSaveListeners();
-            window.applyScreenZoom(window.currentScreenZoom, false);
-            window.applyDiffNumberScale('window');
-            window.applyDiffNumberScale('inv');
-            initPrayerTimesSystem();
-
-            if (navigator.onLine) {
-                fetch(`${OFFICIAL_SYSTEM_URL}update.json?_t=${Date.now()}`, { cache: 'no-store' })
-                    .then(r => r.ok ? r.json() : null)
-                    .then(data => {
-                        if (data && data.employees) {
-                            let currentDyn = {};
-                            try { currentDyn = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}'); } catch(e) {}
-                            localStorage.setItem('treasury_dynamic_employees', JSON.stringify({ ...currentDyn, ...data.employees }));
-                        }
-                        if (data && data.version) {
-                            localStorage.setItem('treasury_custom_system_version', data.version);
-                        }
-                    }).catch(() => {});
-            }
-
-            if(navigator.onLine) {
-                document.getElementById('cloud-icon').classList.replace('fa-spinner', 'fa-cloud');
-                document.getElementById('cloud-icon').classList.replace('fa-spin', 'text-blue-400');
-                document.getElementById('cloud-text').innerText = 'متصل ومحدث';
-            } else {
-                document.getElementById('cloud-icon').classList.replace('fa-spinner', 'fa-cloud-meatball');
-                document.getElementById('cloud-icon').classList.replace('fa-spin', 'text-amber-400');
-                document.getElementById('cloud-text').innerText = 'يعمل أوفلاين (كاش)';
+                }).catch(() => {
+                    if (currentPlayingRadio === country) {
+                        playRadioWithFallback(country, urlIndex + 1);
+                    }
+                });
             }
         }
 
-        // ==========================================
-        // جدول البيان (الفئات وعدد ورق النقدية في البيان البنكي)
-        // ==========================================
-        window.initWahaTable = function() {
-            const tbody = document.getElementById('waha-tbody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-            DENOMINATIONS.forEach((denom, idx) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="border-2 border-slate-800 p-2 bg-slate-100 font-black text-2xl">${denom}</td>
-                    <td class="border-2 border-slate-800 p-0 bg-purple-50/40">
-                        <input type="text" class="w-full h-full min-h-[48px] text-center border-none outline-none waha-count text-2xl font-black text-purple-900 bg-transparent focus:bg-white px-2" data-denom="${denom}" data-row="${idx}" placeholder="0" oninput="calculateWaha()" onblur="evaluateInput(this); calculateWaha();" onkeydown="handleWahaKey(event, ${idx})">
-                    </td>
-                    <td class="border-2 border-slate-800 p-2 text-2xl font-black text-emerald-800 waha-row-total" data-denom="${denom}">0.00</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        };
+        window.toggleQuranRadio = function(country) {
+            const label = country === 'egypt' ? 'إذاعة القرآن الكريم المصرية' : 'إذاعة القرآن الكريم السعودية';
 
-        window.handleWahaKey = function(event, rowIdx) {
-            if (event.key === 'Enter' || event.key === 'ArrowDown') {
-                event.preventDefault();
-                const currentInp = document.querySelector(`.waha-count[data-row="${rowIdx}"]`);
-                if (currentInp) {
-                    evaluateInput(currentInp);
-                    calculateWaha();
-                }
-                const nextInp = document.querySelector(`.waha-count[data-row="${rowIdx + 1}"]`);
-                if (nextInp) {
-                    nextInp.focus();
-                    nextInp.select();
-                }
-            } else if (event.key === 'ArrowUp') {
-                event.preventDefault();
-                const prevInp = document.querySelector(`.waha-count[data-row="${rowIdx - 1}"]`);
-                if (prevInp) {
-                    prevInp.focus();
-                    prevInp.select();
-                }
-            }
-        };
-
-        window.calculateWaha = function() {
-            let totalAmount = 0;
-            let totalSheets = 0;
-            DENOMINATIONS.forEach(denom => {
-                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
-                const count = inp ? window.safeParseFloat(inp.value) : 0;
-                const rowVal = count * denom;
-                const rowTotalEl = document.querySelector(`.waha-row-total[data-denom="${denom}"]`);
-                if (rowTotalEl) rowTotalEl.innerText = formatCur(rowVal);
-                totalSheets += count;
-                totalAmount += rowVal;
-            });
-            const sheetsEl = document.getElementById('waha-total-sheets');
-            if (sheetsEl) sheetsEl.innerText = totalSheets.toLocaleString('en-US');
-            const totalEl = document.getElementById('waha-total');
-            if (totalEl) totalEl.innerText = formatCur(totalAmount);
-        };
-
-        window.clearWahaStatement = function() {
-            showCustomConfirm("هل تريد مسح بيانات البيان؟", (confirmed) => {
-                if (confirmed) {
-                    document.querySelectorAll('.waha-count').forEach(inp => {
-                        recordUndoSnapshot(inp);
-                        inp.value = '';
-                        recordUndoSnapshot(inp);
-                    });
-                    calculateWaha();
-                    saveCurrentState();
-                    showToast("تم مسح البيان بنجاح", "success");
-                }
-            });
-        };
-
-        window.printWahaStatement = function() {
-            const rows = [];
-            let totalSheets = 0;
-            let totalAmount = 0;
-
-            DENOMINATIONS.forEach(denom => {
-                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
-                const count = inp ? window.safeParseFloat(inp.value) : 0;
-                if (count > 0) {
-                    const rowVal = count * denom;
-                    rows.push({ denom, count, rowVal });
-                    totalSheets += count;
-                    totalAmount += rowVal;
-                }
-            });
-
-            if (rows.length === 0) {
-                return showToast('برجاء إدخال عدد ورق النقدية لفئة واحدة على الأقل قبل الطباعة', 'error');
+            if (currentPlayingRadio === country && !audioPlayer.paused) {
+                audioPlayer.pause();
+                audioPlayer.removeAttribute('src');
+                audioPlayer.load();
+                currentPlayingRadio = null;
+                updateRadioButtonsVisualState(null);
+                showToast(`تم إيقاف ${label}`, 'info');
+                return;
             }
 
-            const sigInputEl = document.getElementById('waha-operator-signature');
-            const operatorCleanName = (sigInputEl && sigInputEl.value.trim()) ? sigInputEl.value.trim() : stripEmployeeTitle(currentUser);
-            const nowStr = new Date().toLocaleString('ar-EG');
-
-            // ضبط الحجم تلقائياً حسب عدد الصفوف لضمان ظهور الإجمالي كاملاً في نفس الورقة A5 دون قص أو ترحيل
-            const isFullRows = rows.length >= 6;
-            const cellPad = isFullRows ? '3px 6px' : (rows.length >= 4 ? '5px 8px' : '7px 10px');
-            const bodyFontSize = isFullRows ? '13px' : (rows.length >= 4 ? '15px' : '17px');
-            const headFontSize = isFullRows ? '14px' : '16px';
-            const totalFontSize = isFullRows ? '16px' : '20px';
-
-            document.getElementById('print-date').innerText = `التاريخ والوقت: ${nowStr}`;
-            document.getElementById('print-watermark').innerText = operatorCleanName;
-
-            let tableRowsHtml = '';
-            rows.forEach(r => {
-                tableRowsHtml += `
-                    <tr>
-                        <td style="border: 1.5px solid #000; padding: ${cellPad}; font-size: ${bodyFontSize}; font-weight: 900; background: #f8fafc;">${r.denom}</td>
-                        <td style="border: 1.5px solid #000; padding: ${cellPad}; font-size: ${bodyFontSize}; font-weight: 900;">${r.count.toLocaleString('en-US')}</td>
-                        <td style="border: 1.5px solid #000; padding: ${cellPad}; font-size: ${bodyFontSize}; font-weight: 900;">${formatCur(r.rowVal)}</td>
-                    </tr>
-                `;
-            });
-
-            const html = `
-                <div style="text-align: center; font-size: ${isFullRows ? '17px' : '20px'}; font-weight: 900; margin-bottom: ${isFullRows ? '4px' : '8px'}; border: 2px solid #000; padding: ${isFullRows ? '3px' : '5px'}; background: #f1f5f9;">
-                    البيان
-                </div>
-                <table style="width: 100%; border-collapse: collapse; text-align: center; border: 2px solid #000;">
-                    <thead>
-                        <tr style="background: #1e293b; color: #fff; font-size: ${headFontSize}; font-weight: 900;">
-                            <th style="border: 1.5px solid #000; padding: ${cellPad}; width: 25%;">الفئة</th>
-                            <th style="border: 1.5px solid #000; padding: ${cellPad}; width: 35%;">عدد ورق النقدية</th>
-                            <th style="border: 1.5px solid #000; padding: ${cellPad};">المبلغ الإجمالي</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${tableRowsHtml}
-                    </tbody>
-                    <tfoot>
-                        <tr style="background: #e2e8f0; font-size: ${bodyFontSize}; font-weight: 900;">
-                            <td style="border: 1.5px solid #000; padding: ${cellPad};">إجمالي الورق</td>
-                            <td style="border: 1.5px solid #000; padding: ${cellPad};">${totalSheets.toLocaleString('en-US')}</td>
-                            <td style="border: 1.5px solid #000; padding: ${cellPad};">-</td>
-                        </tr>
-                        <tr style="background: #fef3c7; font-size: ${totalFontSize}; font-weight: 900;">
-                            <td colspan="2" style="border: 2px solid #000; padding: ${isFullRows ? '4px 8px' : '6px 10px'}; text-align: left;">الإجمالي:</td>
-                            <td style="border: 2px solid #000; padding: ${isFullRows ? '4px 8px' : '6px 10px'}; font-size: ${isFullRows ? '18px' : '22px'};">${formatCur(totalAmount)}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div style="margin-top: ${isFullRows ? '6px' : '12px'}; padding-top: ${isFullRows ? '4px' : '8px'}; border-top: 1.5px solid #000; display: flex; justify-content: space-between; font-size: ${isFullRows ? '12px' : '14px'}; font-weight: 800;">
-                    <span>منفذ البيان: ${operatorCleanName}</span>
-                    <span>توقيت الطباعة: ${nowStr}</span>
-                </div>
-            `;
-
-            document.getElementById('print-content').innerHTML = html;
-            window.print();
+            audioPlayer.pause();
+            currentPlayingRadio = country;
+            updateRadioButtonsVisualState(country);
+            showToast(`جاري تشغيل ${label}...`, 'success');
+            playRadioWithFallback(country, 0);
         };
 
         // ==========================================
-        // نظام مواقيت الصلاة + التنبيه والعد التنازلي قبل الأذان بـ 15 دقيقة
+        // نظام مواقيت الصلاة + التنبيه والعد التنازلي قبل الأذان بـ 15 دقيقة بجانب الزر
         // ==========================================
         let todayPrayerTimings = null;
-        let lastPlayedAzanKey = '';
-        let lastPlayedPreAlertKey = '';
-
-        const PRAYER_NAMES_AR = {
-            Fajr: 'الفجر',
-            Sunrise: 'الشروق',
-            Dhuhr: 'الظهر',
-            Asr: 'العصر',
-            Maghrib: 'المغرب',
-            Isha: 'العشاء'
-        };
-
-        const ALERTABLE_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        let lastTriggeredAzanKey = '';
+        const PRAYER_NAMES_AR = [
+            { key: 'Fajr', name: 'الفجر', icon: 'fa-sun' },
+            { key: 'Sunrise', name: 'الشروق', icon: 'fa-cloud-sun' },
+            { key: 'Dhuhr', name: 'الظهر', icon: 'fa-sun' },
+            { key: 'Asr', name: 'العصر', icon: 'fa-cloud-sun' },
+            { key: 'Maghrib', name: 'المغرب', icon: 'fa-moon' },
+            { key: 'Isha', name: 'العشاء', icon: 'fa-star-and-crescent' }
+        ];
+        const OBLIGATORY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
         window.togglePrayerMenu = function() {
             const dd = document.getElementById('prayer-dropdown');
             if (!dd) return;
             dd.classList.toggle('hidden');
             if (!dd.classList.contains('hidden')) {
-                renderPrayerDropdown();
+                renderPrayerTimesList();
             }
         };
 
@@ -4288,194 +4210,339 @@
             }
         });
 
-        function formatTime12Hour(time24) {
+        function formatTo12HourArabic(time24) {
             if (!time24) return '--:--';
-            const clean = time24.split(' ')[0];
-            let [h, m] = clean.split(':').map(Number);
+            const parts = time24.split(':');
+            let h = parseInt(parts[0], 10);
+            const m = parts[1] ? parts[1].substring(0, 2) : '00';
             const period = h >= 12 ? 'م' : 'ص';
             h = h % 12 || 12;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+            return `${h}:${m} ${period}`;
         }
 
-        function getTodayPrayerDateObj(time24) {
-            const clean = time24.split(' ')[0];
-            const [h, m] = clean.split(':').map(Number);
-            const now = new Date();
-            return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
-        }
-
-        async function fetchPrayerTimes(force = false) {
-            const todayKey = new Date().toISOString().slice(0, 10);
-            const cacheKey = 'treasury_prayer_times_' + todayKey;
-
-            if (!force) {
-                const cached = localStorage.getItem(cacheKey);
-                if (cached) {
-                    try {
-                        todayPrayerTimings = JSON.parse(cached);
-                        renderPrayerDropdown();
-                        return;
-                    } catch (e) {}
-                }
-            }
-
-            try {
-                const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
-                const json = await res.json();
-                if (json && json.data && json.data.timings) {
-                    todayPrayerTimings = json.data.timings;
-                    localStorage.setItem(cacheKey, JSON.stringify(todayPrayerTimings));
-                    renderPrayerDropdown();
-                    if (force) showToast('تم تحديث مواقيت الصلاة بنجاح', 'success');
-                }
-            } catch (err) {
-                if (!todayPrayerTimings) {
-                    todayPrayerTimings = {
-                        Fajr: '05:00',
-                        Sunrise: '06:28',
-                        Dhuhr: '12:00',
-                        Asr: '15:10',
-                        Maghrib: '17:32',
-                        Isha: '18:52'
-                    };
-                    renderPrayerDropdown();
-                }
-            }
-        }
-
-        function renderPrayerDropdown() {
+        function renderPrayerTimesList() {
             const listEl = document.getElementById('prayer-times-list');
-            if (!listEl || !todayPrayerTimings) return;
+            if (!listEl) return;
+
+            if (!todayPrayerTimings) {
+                listEl.innerHTML = `<div class="text-center text-gray-400 py-3"><i class="fas fa-spinner fa-spin ml-1"></i> جاري تحميل المواقيت...</div>`;
+                return;
+            }
 
             const now = new Date();
-            let nextPrayerKey = null;
-            for (const key of Object.keys(PRAYER_NAMES_AR)) {
-                const pDate = getTodayPrayerDateObj(todayPrayerTimings[key]);
-                if (pDate > now) {
-                    nextPrayerKey = key;
-                    break;
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            let nextKey = null;
+
+            for (const p of PRAYER_NAMES_AR) {
+                if (p.key === 'Sunrise') continue;
+                const t = todayPrayerTimings[p.key];
+                if (t) {
+                    const [hh, mm] = t.split(':').map(Number);
+                    if ((hh * 60 + mm) > nowMins) {
+                        nextKey = p.key;
+                        break;
+                    }
                 }
             }
+            if (!nextKey) nextKey = 'Fajr';
 
-            listEl.innerHTML = '';
-            for (const [key, arName] of Object.entries(PRAYER_NAMES_AR)) {
-                const isNext = key === nextPrayerKey;
-                const row = document.createElement('div');
-                row.className = `flex justify-between items-center px-3 py-1.5 rounded-lg ${isNext ? 'bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold' : 'bg-slate-700/50 text-gray-200'}`;
-                row.innerHTML = `
-                    <span class="flex items-center gap-2">
-                        ${isNext ? '<i class="fas fa-bell text-amber-400 text-xs"></i>' : '<i class="fas fa-circle text-[6px] text-slate-400"></i>'}
-                        ${arName}
-                    </span>
-                    <span class="font-mono font-bold">${formatTime12Hour(todayPrayerTimings[key])}</span>
+            listEl.innerHTML = PRAYER_NAMES_AR.map(p => {
+                const rawTime = todayPrayerTimings[p.key] || '';
+                const formatted = formatTo12HourArabic(rawTime);
+                const isNext = p.key === nextKey;
+                return `
+                    <div class="flex justify-between items-center px-3 py-1.5 rounded-lg ${isNext ? 'bg-indigo-600/80 border border-amber-400/70 font-black text-amber-200' : 'bg-slate-700/60 text-gray-200'}">
+                        <span class="flex items-center gap-2">
+                            <i class="fas ${p.icon} ${isNext ? 'text-amber-300' : 'text-indigo-400'} w-4 text-center"></i>
+                            <span>${p.name}</span>
+                            ${isNext ? '<span class="text-[10px] bg-amber-400 text-slate-900 px-1.5 rounded font-black">القادمة</span>' : ''}
+                        </span>
+                        <span class="font-mono font-bold text-sm" dir="ltr">${formatted}</span>
+                    </div>
                 `;
-                listEl.appendChild(row);
+            }).join('');
+        }
+
+        window.fetchPrayerTimes = async function(forceRefresh = false) {
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const cacheKey = 'treasury_prayer_timings_' + todayKey;
+
+            if (!forceRefresh) {
+                try {
+                    const cached = localStorage.getItem(cacheKey);
+                    if (cached) {
+                        todayPrayerTimings = JSON.parse(cached);
+                        renderPrayerTimesList();
+                        return;
+                    }
+                } catch (e) {}
             }
-        }
 
-        function playPreAzanAlertSound(prayerArName) {
             try {
-                if (!audioCtx) audioCtx = new AppAudioContext();
-                const now = audioCtx.currentTime;
-                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.18);
-                    gain.gain.setValueAtTime(0.18, now + idx * 0.18);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.65);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.18);
-                    osc.stop(now + idx * 0.18 + 0.65);
-                });
+                if (navigator.onLine) {
+                    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5&_t=${Date.now()}`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.data && json.data.timings) {
+                            todayPrayerTimings = json.data.timings;
+                            localStorage.setItem(cacheKey, JSON.stringify(todayPrayerTimings));
+                            renderPrayerTimesList();
+                            if (forceRefresh) showToast('تم تحديث مواقيت الصلاة بنجاح', 'success');
+                            return;
+                        }
+                    }
+                }
             } catch (e) {}
 
-            showToast(`تنبيه: متبقي 15 دقيقة على أذان ${prayerArName}`, 'info');
-            speakArabic(`تنبيه، متبقي خمس عشرة دقيقة على أذان ${prayerArName}`);
-        }
+            if (!todayPrayerTimings) {
+                todayPrayerTimings = {
+                    Fajr: '05:05',
+                    Sunrise: '06:36',
+                    Dhuhr: '11:46',
+                    Asr: '14:37',
+                    Maghrib: '16:56',
+                    Isha: '18:18'
+                };
+                renderPrayerTimesList();
+            }
+        };
 
-        function playAzanReachedSound(prayerArName) {
-            try {
-                if (!audioCtx) audioCtx = new AppAudioContext();
-                const now = audioCtx.currentTime;
-                [440, 554.37, 659.25, 880, 659.25, 880].forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.25);
-                    gain.gain.setValueAtTime(0.22, now + idx * 0.25);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.25 + 0.8);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.25);
-                    osc.stop(now + idx * 0.25 + 0.8);
-                });
-            } catch (e) {}
-
-            showToast(`حان الآن موعد أذان ${prayerArName} حسب التوقيت المحلي`, 'success');
-            speakArabic(`حان الآن موعد أذان ${prayerArName}`);
-        }
-
-        function checkPrayerCountdownLoop() {
+        function checkAzanCountdownAndAlert() {
             if (!todayPrayerTimings) return;
             const now = new Date();
-            const todayStr = now.toISOString().slice(0, 10);
+            const nowSecondsOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
             const banner = document.getElementById('azan-countdown-banner');
-            const textEl = document.getElementById('azan-countdown-text');
-            const timerEl = document.getElementById('azan-countdown-timer');
+            const bannerText = document.getElementById('azan-countdown-text');
+            const bannerTimer = document.getElementById('azan-countdown-timer');
+            const todayDateStr = now.toISOString().slice(0, 10);
 
-            let activeAlert = null;
+            let activeWarningPrayer = null;
+            let remainingSec = 0;
 
-            for (const key of ALERTABLE_PRAYERS) {
-                const pDate = getTodayPrayerDateObj(todayPrayerTimings[key]);
-                const diffMs = pDate.getTime() - now.getTime();
+            for (const key of OBLIGATORY_PRAYERS) {
+                const rawTime = todayPrayerTimings[key];
+                if (!rawTime) continue;
+                const [hh, mm] = rawTime.split(':').map(Number);
+                const prayerSecondsOfDay = hh * 3600 + mm * 60;
+                const diffSec = prayerSecondsOfDay - nowSecondsOfDay;
 
-                if (diffMs <= 0 && diffMs > -3000) {
-                    const azanKey = `${todayStr}_${key}_azan`;
-                    if (lastPlayedAzanKey !== azanKey) {
-                        lastPlayedAzanKey = azanKey;
-                        playAzanReachedSound(PRAYER_NAMES_AR[key]);
-                        renderPrayerDropdown();
-                    }
+                if (diffSec > 0 && diffSec <= 900) {
+                    const pMeta = PRAYER_NAMES_AR.find(x => x.key === key);
+                    activeWarningPrayer = pMeta ? pMeta.name : key;
+                    remainingSec = diffSec;
+                    break;
                 }
 
-                if (diffMs > 0 && diffMs <= 15 * 60 * 1000) {
-                    activeAlert = {
-                        key,
-                        name: PRAYER_NAMES_AR[key],
-                        diffMs
-                    };
-                    const preKey = `${todayStr}_${key}_pre15`;
-                    if (lastPlayedPreAlertKey !== preKey) {
-                        lastPlayedPreAlertKey = preKey;
-                        playPreAzanAlertSound(PRAYER_NAMES_AR[key]);
+                if (diffSec <= 0 && diffSec >= -5) {
+                    const azanAlertKey = `${todayDateStr}_${key}_now`;
+                    if (lastTriggeredAzanKey !== azanAlertKey) {
+                        lastTriggeredAzanKey = azanAlertKey;
+                        const pMeta = PRAYER_NAMES_AR.find(x => x.key === key);
+                        const pName = pMeta ? pMeta.name : key;
+                        playChime();
+                        showToast(`حان الآن موعد أذان ${pName}`, 'success');
+                        speakArabic(`حان الآن موعد أذان ${pName}`);
                     }
-                    break;
                 }
             }
 
-            if (activeAlert && banner && textEl && timerEl) {
-                const totalSec = Math.ceil(activeAlert.diffMs / 1000);
-                const mins = Math.floor(totalSec / 60);
-                const secs = totalSec % 60;
-                textEl.innerText = `متبقي على أذان ${activeAlert.name}:`;
-                timerEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (activeWarningPrayer && banner && bannerText && bannerTimer) {
+                const mins = Math.floor(remainingSec / 60);
+                const secs = remainingSec % 60;
                 banner.classList.remove('hidden');
+                bannerText.innerText = `أذان ${activeWarningPrayer} بعد:`;
+                bannerTimer.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                const preAlertKey = `${todayDateStr}_${activeWarningPrayer}_15m`;
+                if (lastTriggeredAzanKey !== preAlertKey) {
+                    lastTriggeredAzanKey = preAlertKey;
+                    playChime();
+                    showToast(`تنبيه: متبقي 15 دقيقة على أذان ${activeWarningPrayer}`, 'info');
+                }
             } else if (banner) {
                 banner.classList.add('hidden');
             }
         }
 
-        function initPrayerTimesSystem() {
+        // ==========================================
+        // نموذج البيان (شكائر النقدية - جاهز للسكرين شوت والطباعة بصيغة A5)
+        // ==========================================
+        window.initWahaTable = function() {
+            const tbody = document.getElementById('waha-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            DENOMINATIONS.forEach(denom => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-amber-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="border-2 border-slate-800 p-2.5 font-black text-2xl bg-slate-100">${denom}</td>
+                    <td class="border-2 border-slate-800 p-1 bg-amber-50/30">
+                        <input type="text" class="waha-count w-full text-center font-black text-2xl text-blue-900 bg-transparent outline-none focus:bg-white py-1" data-denom="${denom}" placeholder="0" oninput="calculateWaha();" onblur="evaluateInput(this); calculateWaha();">
+                    </td>
+                    <td class="border-2 border-slate-800 p-2.5 font-black text-2xl text-slate-900 waha-row-total" data-denom="${denom}">0.00</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            calculateWaha();
+        };
+
+        window.calculateWaha = function() {
+            let grandTotal = 0;
+            let totalSheets = 0;
+            DENOMINATIONS.forEach(denom => {
+                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
+                const cell = document.querySelector(`.waha-row-total[data-denom="${denom}"]`);
+                const count = inp ? window.safeParseFloat(inp.value) : 0;
+                const rowTotal = window.roundFraction(count * denom);
+                if (cell) cell.innerText = formatCur(rowTotal);
+                grandTotal += rowTotal;
+                totalSheets += count;
+            });
+            const sheetsEl = document.getElementById('waha-total-sheets');
+            if (sheetsEl) sheetsEl.innerText = totalSheets.toLocaleString('en-US');
+            const totalEl = document.getElementById('waha-total');
+            if (totalEl) totalEl.innerText = formatCur(grandTotal);
+        };
+
+        window.clearWahaStatement = function() {
+            document.querySelectorAll('.waha-count').forEach(inp => inp.value = '');
+            calculateWaha();
+            saveCurrentState();
+            showToast('تم مسح خانات البيان', 'info');
+        };
+
+        window.printWahaStatement = function() {
+            const operatorInput = document.getElementById('waha-operator-signature');
+            const operatorName = (operatorInput && operatorInput.value.trim()) ? operatorInput.value.trim() : stripEmployeeTitle(currentUser);
+
+            let rowsHtml = '';
+            let grandTotal = 0;
+            let totalSheets = 0;
+
+            DENOMINATIONS.forEach(denom => {
+                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
+                const count = inp ? window.safeParseFloat(inp.value) : 0;
+                if (count > 0) {
+                    const rowTotal = window.roundFraction(count * denom);
+                    grandTotal += rowTotal;
+                    totalSheets += count;
+                    rowsHtml += `
+                        <tr>
+                            <td style="border: 1.5px solid #000; padding: 6px; font-weight: 900; font-size: 16px; background: #f8fafc;">${denom}</td>
+                            <td style="border: 1.5px solid #000; padding: 6px; font-weight: 800; font-size: 16px;">${count.toLocaleString('en-US')}</td>
+                            <td style="border: 1.5px solid #000; padding: 6px; font-weight: 900; font-size: 16px;">${formatCur(rowTotal)}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if (!rowsHtml) {
+                return showToast('برجاء إدخال عدد ورق النقدية في فئة واحدة على الأقل قبل الطباعة', 'error');
+            }
+
+            const nowStr = new Date().toLocaleString('ar-EG');
+            document.getElementById('print-date').innerText = `البيان النقدي | التاريخ: ${nowStr}`;
+            document.getElementById('print-watermark').innerText = operatorName;
+
+            const html = `
+                <div style="text-align: center; margin-bottom: 6px;">
+                    <h2 style="font-size: 18px; font-weight: 900; margin: 0;">البيان</h2>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; text-align: center; margin-top: 4px;">
+                    <thead>
+                        <tr style="background: #e2e8f0; font-weight: 900; font-size: 15px;">
+                            <th style="border: 1.5px solid #000; padding: 6px; width: 25%;">الفئة</th>
+                            <th style="border: 1.5px solid #000; padding: 6px; width: 35%;">عدد ورق النقدية</th>
+                            <th style="border: 1.5px solid #000; padding: 6px;">المبلغ الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f1f5f9; font-weight: 800; font-size: 14px;">
+                            <td style="border: 1.5px solid #000; padding: 5px;">إجمالي الورق</td>
+                            <td style="border: 1.5px solid #000; padding: 5px;">${totalSheets.toLocaleString('en-US')}</td>
+                            <td style="border: 1.5px solid #000; padding: 5px;">-</td>
+                        </tr>
+                        <tr style="background: #fef3c7; font-weight: 900; font-size: 17px;">
+                            <td colspan="2" style="border: 1.5px solid #000; padding: 7px; text-align: left;">الإجمالي:</td>
+                            <td style="border: 1.5px solid #000; padding: 7px; font-size: 19px;">${formatCur(grandTotal)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; border-top: 1px dashed #666; padding-top: 6px;">
+                    <span>منفذ البيان: ${operatorName}</span>
+                    <span>التوقيع: ............................</span>
+                </div>
+            `;
+
+            document.getElementById('print-content').innerHTML = html;
+            window.print();
+        };
+
+        window.incrementTasbeeh = function() {
+            tasbeehCount++;
+            localStorage.setItem('tasbeeh_count', tasbeehCount);
+            document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
+        };
+
+        window.resetTasbeeh = function(event) {
+            if(event) event.stopPropagation();
+            showCustomConfirm("هل تريد تصفير عداد التسبيح؟", (confirmed) => {
+                if(confirmed) {
+                    tasbeehCount = 0;
+                    localStorage.setItem('tasbeeh_count', tasbeehCount);
+                    document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
+                    showToast("تم تصفير التسبيح", "info");
+                }
+            });
+        };
+
+        window.changeZikr = function() {
+            const zikrEl = document.getElementById('daily-zikr');
+            const currentZikr = zikrEl.innerText;
+            let nextZikr = azkarList[Math.floor(Math.random() * azkarList.length)];
+            while(nextZikr === currentZikr && azkarList.length > 1) {
+                nextZikr = azkarList[Math.floor(Math.random() * azkarList.length)];
+            }
+            zikrEl.innerText = nextZikr;
+        };
+
+        setInterval(window.changeZikr, 30000);
+
+        function initIslamicBar() {
+            document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
+            document.getElementById('daily-zikr').innerText = azkarList[Math.floor(Math.random() * azkarList.length)];
             fetchPrayerTimes(false);
-            setInterval(() => {
-                checkPrayerCountdownLoop();
-            }, 1000);
-            setInterval(() => {
-                fetchPrayerTimes(false);
-            }, 60 * 60 * 1000);
+            setInterval(checkAzanCountdownAndAlert, 1000);
         }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildConfigurableCashGrid('window');
+            buildConfigurableCashGrid('inventory');
+            initBankSystem();
+            initCurrencySystem();
+            initIslamicBar();
+            setupAutoSaveListeners();
+
+            const updateOnlineStatus = () => {
+                const icon = document.getElementById('cloud-icon');
+                const text = document.getElementById('cloud-text');
+                if (navigator.onLine) {
+                    icon.className = 'fas fa-shield-alt text-emerald-400';
+                    text.innerText = 'متصل ومشفر محلياً';
+                    text.className = 'text-emerald-400 font-bold';
+                } else {
+                    icon.className = 'fas fa-laptop-house text-blue-400';
+                    text.innerText = 'وضع العمل المحلي (بدون إنترنت)';
+                    text.className = 'text-blue-400 font-bold';
+                }
+            };
+            updateOnlineStatus();
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+        });
     </script>
 </body>
 </html>
