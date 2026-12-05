@@ -1060,15 +1060,25 @@
             <h2 class="text-3xl font-bold text-center relative z-10">تسجيل الدخول للنظام</h2>
             
             <div class="w-full relative z-20 mt-2" id="employee-code-wrapper">
-                <input type="text" id="employee-code" autocomplete="off" class="w-full text-center text-2xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-4 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="أدخل الكود الوظيفي الخاص بك" ondblclick="showSavedCodesDropdown()" onkeydown="handleEmployeeCodeKeydown(event)" onkeypress="if(event.key === 'Enter') window.verifyLogin()">
+                <input type="text" id="employee-code" autocomplete="off" class="w-full text-center text-2xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-4 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="أدخل الكود الوظيفي الخاص بك" ondblclick="showSavedCodesDropdown()" onkeydown="handleEmployeeCodeKeydown(event)" onkeypress="if(event.key === 'Enter') document.getElementById('employee-password').focus()">
                 
                 <!-- قائمة الأكواد التي فتحت سابقاً فقط -->
                 <div id="saved-codes-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/60 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-700"></div>
             </div>
 
-            <div class="flex gap-4 w-full mt-4 relative z-10">
-                <button onclick="document.getElementById('password-modal').classList.add('hidden'); hideSavedCodesDropdown();" class="flex-1 bg-slate-700 hover:bg-slate-600 py-3 rounded-xl font-bold transition-colors">إلغاء</button>
-                <button onclick="window.verifyLogin()" class="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold transition-colors">دخول</button>
+            <div class="w-full flex flex-col gap-3 relative z-10">
+                <label for="employee-password" class="sr-only">كلمة المرور</label>
+                <input type="password" id="employee-password" autocomplete="current-password" class="w-full text-center text-xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-3 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="كلمة المرور" onkeydown="if(event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) window.verifyLogin()">
+                <div id="password-setup-section" class="hidden w-full flex flex-col gap-2">
+                    <p id="password-setup-hint" class="text-sm text-emerald-300 text-center leading-relaxed">أول دخول لهذا الحساب: قم بإنشاء كلمة مرور خاصة بك (6 أحرف على الأقل)</p>
+                    <label for="employee-password-confirm" class="sr-only">تأكيد كلمة المرور</label>
+                    <input type="password" id="employee-password-confirm" autocomplete="new-password" class="w-full text-center text-xl font-bold border-2 border-emerald-600 bg-slate-700 text-white rounded-xl p-3 focus:outline-none focus:border-emerald-400 transition-colors" placeholder="تأكيد كلمة المرور" onkeydown="if(event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) window.verifyLogin()">
+                </div>
+            </div>
+
+            <div class="flex gap-4 w-full mt-2 relative z-10">
+                <button onclick="document.getElementById('password-modal').classList.add('hidden'); hideSavedCodesDropdown(); resetLoginSetupMode();" class="flex-1 bg-slate-700 hover:bg-slate-600 py-3 rounded-xl font-bold transition-colors">إلغاء</button>
+                <button id="login-submit-btn" onclick="window.verifyLogin()" class="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold transition-colors disabled:opacity-60">دخول</button>
             </div>
         </div>
     </div>
@@ -1568,46 +1578,6 @@
             }
         };
 
-        const DEFAULT_EMPLOYEE_USERS = {
-            "20": "أ/ احمد عبدالعزيز",
-            "21": "أ/ سامح محمد صبرى",
-            "23": "أ/ حسين احمد صالح",
-            "25": "أ/ هشام سعد",
-            "26": "أ/ محمود سلام",
-            "29": "أ/ عبدالله سويلم",
-            "32": "أ/ عامر سعد السيد",
-            "33": "أ/ محمود النجار",
-            "76": "أ/ حسن عزت",
-            "449": "أ/ محمد عطيه",
-            "1260": "أ/ محمد غريب",
-            "1534": "أ/ عبدالعزيز ابوهاشم",
-            "1535": "أ/ احمد ناصر",
-            "1694": "أ/ احمد عزت",
-            "1782": "أ/ عبدالمنعم بلبل",
-            "1816": "أ/ احمد حسان",
-            "1817": "أ/ احمد شوقي",
-            "1970": "أ/ احمد عاشور",
-            "2267": "أ/ احمد العوضى",
-            "2451": "أ/ اسماعيل بهاءالدين",
-            "2609": "أ/ عبدالله فتحى",
-            "2611": "أ/ محمد السيد عبدالعزيز",
-            "2647": "أ/ مؤمن دهشان",
-            "3082": "أ/ خالد بكر ابراهيم",
-            "3150": "أ/ عمرو على عبدالحليم",
-            "3483": "أ/ اياد السيد مصطفى",
-            "3759": "أ/ محمد ثروت",
-            "4924": "أ/ إبراهيم عصام",
-            "5416": "أ/ احمد على احمد"
-        };
-
-        function getEmployeeDatabase() {
-            let dynamicEmployees = {};
-            try {
-                const saved = localStorage.getItem('treasury_dynamic_employees');
-                if (saved) dynamicEmployees = JSON.parse(saved);
-            } catch (e) {}
-            return { ...DEFAULT_EMPLOYEE_USERS, ...dynamicEmployees };
-        }
 
         function stripEmployeeTitle(name) {
             if (!name) return '';
@@ -1616,7 +1586,198 @@
         
         let currentUser = "طاقم التشغيل مسؤولي الخزينة";
         let currentEmpCode = "";
+        let currentUserIsAdmin = false;
         let userPrefix = '';
+        let systemSettings = {};
+
+        // ==========================================
+        // الاتصال بقاعدة البيانات السحابية (Postgres) عبر واجهات API
+        // ==========================================
+        async function apiRequest(path, options = {}) {
+            const res = await fetch(path, {
+                method: options.method || 'GET',
+                headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+                body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+                credentials: 'same-origin',
+                cache: 'no-store',
+                keepalive: !!options.keepalive,
+            });
+            let data = null;
+            try { data = await res.json(); } catch (e) {}
+            if (res.status === 401 && currentEmpCode && path !== '/api/auth/login') {
+                showToast('انتهت الجلسة، برجاء تسجيل الدخول مرة أخرى', 'error');
+                setTimeout(() => window.location.reload(), 1500);
+            }
+            if (!res.ok) {
+                const err = new Error((data && data.error) || 'تعذر الاتصال بالخادم');
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        }
+
+        // تخزين بيانات المستخدم (الحالة، العدادات، الإعدادات) في قاعدة البيانات مع ذاكرة مؤقتة فورية
+        const cloudStore = (() => {
+            let cache = {};
+            let pending = {};
+            let timer = null;
+            let inflight = Promise.resolve();
+
+            function schedule() {
+                clearTimeout(timer);
+                timer = setTimeout(() => flush(), 800);
+            }
+
+            function flush(keepalive = false) {
+                clearTimeout(timer);
+                const items = pending;
+                if (Object.keys(items).length === 0) return inflight;
+                pending = {};
+                inflight = inflight.then(() =>
+                    apiRequest('/api/state', { method: 'PUT', body: { items }, keepalive })
+                        .then(() => setCloudStatus(true))
+                        .catch((e) => {
+                            pending = { ...items, ...pending };
+                            setCloudStatus(false);
+                            if (e.status !== 401) setTimeout(() => flush(), 10000);
+                        })
+                );
+                return inflight;
+            }
+
+            return {
+                reset(state) { cache = { ...(state || {}) }; pending = {}; },
+                getItem(key) { return Object.prototype.hasOwnProperty.call(cache, key) ? cache[key] : null; },
+                setItem(key, value) {
+                    const text = String(value);
+                    if (cache[key] === text) return;
+                    cache[key] = text;
+                    pending[key] = text;
+                    schedule();
+                },
+                isEmpty() { return Object.keys(cache).length === 0; },
+                flush,
+            };
+        })();
+
+        function setCloudStatus(ok) {
+            const cloudIcon = document.getElementById('cloud-icon');
+            const cloudText = document.getElementById('cloud-text');
+            if (!cloudIcon || !cloudText) return;
+            cloudIcon.className = ok ? 'fas fa-cloud text-emerald-400' : 'fas fa-cloud-showers-heavy text-amber-400';
+            cloudText.innerText = ok ? 'متصل بقاعدة البيانات' : 'جاري إعادة المحاولة...';
+        }
+
+        // مزامنة سجلات الخزينة مع قاعدة البيانات (إضافة / تعديل / حذف)
+        const syncedRecordSnapshots = new Map();
+        let recordSyncChain = Promise.resolve();
+        let recordSyncRetryTimer = null;
+
+        function snapshotSyncedRecords(list) {
+            syncedRecordSnapshots.clear();
+            list.forEach(r => { if (r && r.serial) syncedRecordSnapshots.set(r.serial, JSON.stringify(r)); });
+        }
+
+        function syncRecordsToCloud(keepalive = false) {
+            recordSyncChain = recordSyncChain.then(async () => {
+                const currentSerials = new Set();
+                const changed = [];
+                for (const r of records) {
+                    if (!r || !r.serial) continue;
+                    currentSerials.add(r.serial);
+                    const snap = JSON.stringify(r);
+                    if (syncedRecordSnapshots.get(r.serial) !== snap) changed.push({ record: r, snap });
+                }
+                const removed = [...syncedRecordSnapshots.keys()].filter(s => !currentSerials.has(s));
+                if (changed.length === 0 && removed.length === 0) return;
+                try {
+                    for (let i = 0; i < changed.length; i += 200) {
+                        const chunk = changed.slice(i, i + 200);
+                        await apiRequest('/api/records', { method: 'POST', body: { records: chunk.map(c => c.record) }, keepalive });
+                        chunk.forEach(c => syncedRecordSnapshots.set(c.record.serial, c.snap));
+                    }
+                    for (let i = 0; i < removed.length; i += 1000) {
+                        const chunk = removed.slice(i, i + 1000);
+                        await apiRequest('/api/records', { method: 'DELETE', body: { serials: chunk }, keepalive });
+                        chunk.forEach(s => syncedRecordSnapshots.delete(s));
+                    }
+                    setCloudStatus(true);
+                } catch (e) {
+                    setCloudStatus(false);
+                    if (e.status !== 401) {
+                        clearTimeout(recordSyncRetryTimer);
+                        recordSyncRetryTimer = setTimeout(() => syncRecordsToCloud(), 10000);
+                    }
+                }
+            });
+            return recordSyncChain;
+        }
+
+        // تحميل بيانات المستخدم من قاعدة البيانات مع ترحيل البيانات القديمة المحفوظة على هذا الجهاز (إن وجدت)
+        async function loadUserCloudData() {
+            const [stateRes, recordsRes, settingsRes] = await Promise.all([
+                apiRequest('/api/state'),
+                apiRequest('/api/records'),
+                apiRequest('/api/settings').catch(() => ({ settings: {} })),
+            ]);
+            systemSettings = settingsRes.settings || {};
+            cloudStore.reset(stateRes.state);
+            let cloudRecords = Array.isArray(recordsRes.records) ? recordsRes.records : [];
+            snapshotSyncedRecords(cloudRecords);
+
+            const legacyPrefix = 'emp_' + currentEmpCode + '_';
+            let migrated = false;
+
+            if (cloudStore.isEmpty()) {
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const fullKey = localStorage.key(i);
+                        if (!fullKey || !fullKey.startsWith(legacyPrefix)) continue;
+                        const key = fullKey.slice(legacyPrefix.length);
+                        if (key === 'treasury_records' || !/^[A-Za-z0-9_.-]{1,100}$/.test(key)) continue;
+                        cloudStore.setItem(key, localStorage.getItem(fullKey));
+                        migrated = true;
+                    }
+                } catch (e) {}
+            }
+
+            if (cloudRecords.length === 0) {
+                try {
+                    const legacyRecords = await loadRecordsFromInfiniteStorage(legacyPrefix);
+                    if (legacyRecords && legacyRecords.length > 0) {
+                        cloudRecords = legacyRecords;
+                        migrated = true;
+                    }
+                } catch (e) {}
+            }
+
+            records = cloudRecords;
+            if (migrated) {
+                await Promise.all([syncRecordsToCloud(), cloudStore.flush()]);
+                showToast('تم نقل بياناتك المحفوظة على هذا الجهاز إلى قاعدة البيانات السحابية', 'success');
+            }
+            setCloudStatus(true);
+        }
+
+        function applySessionUser(user) {
+            currentEmpCode = user.code;
+            currentUser = user.name;
+            currentUserIsAdmin = !!user.isAdmin;
+            userPrefix = 'emp_' + user.code + '_';
+        }
+
+        window.addEventListener('pagehide', () => {
+            if (!currentEmpCode) return;
+            try { saveCurrentState(); } catch (e) {}
+            cloudStore.flush(true);
+            syncRecordsToCloud(true);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && currentEmpCode) {
+                cloudStore.flush(true);
+                syncRecordsToCloud(true);
+            }
+        });
 
         // ==========================================
         // نظام حفظ واقتراح الأكواد الوظيفية التي فتحت سابقاً فقط
@@ -1666,7 +1827,7 @@
                 row.onclick = () => {
                     input.value = item.code;
                     hideSavedCodesDropdown();
-                    window.verifyLogin();
+                    document.getElementById('employee-password').focus();
                 };
                 dd.appendChild(row);
             });
@@ -1972,11 +2133,11 @@
                 });
             });
 
-            localStorage.setItem(userPrefix + SYSTEM_STATE_KEY, JSON.stringify(state));
+            cloudStore.setItem(SYSTEM_STATE_KEY, JSON.stringify(state));
         }
 
         function restoreCurrentState() {
-            const savedStateStr = localStorage.getItem(userPrefix + SYSTEM_STATE_KEY);
+            const savedStateStr = cloudStore.getItem(SYSTEM_STATE_KEY);
             if (!savedStateStr) return;
 
             try {
@@ -2066,7 +2227,7 @@
         }
 
         function clearSystemState(sys) {
-            const savedStateStr = localStorage.getItem(userPrefix + SYSTEM_STATE_KEY);
+            const savedStateStr = cloudStore.getItem(SYSTEM_STATE_KEY);
             if (!savedStateStr) return;
             try {
                 const state = JSON.parse(savedStateStr);
@@ -2074,7 +2235,7 @@
                     if(sys === 'window') state.window = { invoices: [], grid: {}, queue: '', customer: '' };
                     else if (sys === 'inventory') state.inventory = { bookBalance: '', grid: {} };
                     else if (sys === 'bank') state.bank = { statement: '', selectedBank: '', grid: {}, deposits: [] };
-                    localStorage.setItem(userPrefix + SYSTEM_STATE_KEY, JSON.stringify(state));
+                    cloudStore.setItem(SYSTEM_STATE_KEY, JSON.stringify(state));
                 }
             } catch(e) {}
         }
@@ -2082,7 +2243,7 @@
         window.openUpdatesModal = function() {
             const adminPanel = document.getElementById('admin-control-panel');
             if (adminPanel) {
-                if (currentEmpCode === SYSTEM_ADMIN_CODE) {
+                if (currentUserIsAdmin) {
                     adminPanel.classList.remove('hidden');
                     renderAdminAddedEmployees();
                 } else {
@@ -2090,40 +2251,70 @@
                 }
             }
             const verLabel = document.getElementById('current-system-version-label');
-            const customVer = localStorage.getItem('treasury_custom_system_version');
-            if (verLabel) verLabel.innerText = customVer || SYSTEM_VERSION;
+            if (verLabel) verLabel.innerText = systemSettings.system_version || SYSTEM_VERSION;
 
             document.getElementById('updates-modal').classList.remove('hidden');
         };
         window.closeUpdatesModal = function() { document.getElementById('updates-modal').classList.add('hidden'); };
 
-        function renderAdminAddedEmployees() {
+        async function renderAdminAddedEmployees() {
             const listEl = document.getElementById('admin-added-employees-list');
             if (!listEl) return;
-            let dynamicEmployees = {};
+            listEl.innerHTML = '<div class="text-gray-400 italic"><i class="fas fa-spinner fa-spin ml-1"></i>جاري التحميل من قاعدة البيانات...</div>';
+            let employees = [];
             try {
-                dynamicEmployees = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}');
-            } catch (e) {}
-
-            const codes = Object.keys(dynamicEmployees);
-            if (codes.length === 0) {
-                listEl.innerHTML = '<div class="text-gray-400 italic">لا يوجد موظفون مضافون يدوياً حتى الآن.</div>';
+                const data = await apiRequest('/api/admin/employees');
+                employees = data.employees || [];
+            } catch (e) {
+                listEl.innerHTML = '';
+                const err = document.createElement('div');
+                err.className = 'text-red-600';
+                err.textContent = e.message;
+                listEl.appendChild(err);
                 return;
             }
+
             listEl.innerHTML = '';
-            codes.forEach(c => {
+            employees.forEach(emp => {
                 const row = document.createElement('div');
-                row.className = 'flex justify-between items-center bg-slate-100 px-2 py-1 rounded';
-                row.innerHTML = `
-                    <span><strong>${c}</strong> - ${dynamicEmployees[c]}</span>
-                    <button type="button" onclick="adminRemoveDynamicEmployee('${c}')" class="text-red-600 hover:text-red-800 font-bold" title="حذف الموظف"><i class="fas fa-times"></i></button>
-                `;
+                row.className = 'flex justify-between items-center gap-2 bg-slate-100 px-2 py-1 rounded';
+
+                const label = document.createElement('span');
+                const codeEl = document.createElement('strong');
+                codeEl.textContent = emp.code;
+                label.appendChild(codeEl);
+                label.appendChild(document.createTextNode(' - ' + emp.name + (emp.isAdmin ? ' (مدير)' : '') + (emp.hasPassword ? '' : ' — لم يُفعّل بعد')));
+                row.appendChild(label);
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-2 shrink-0';
+                if (emp.hasPassword) {
+                    const resetBtn = document.createElement('button');
+                    resetBtn.type = 'button';
+                    resetBtn.className = 'text-amber-600 hover:text-amber-800 font-bold';
+                    resetBtn.title = 'إعادة تعيين كلمة المرور';
+                    resetBtn.setAttribute('aria-label', 'إعادة تعيين كلمة مرور ' + emp.name);
+                    resetBtn.innerHTML = '<i class="fas fa-key"></i>';
+                    resetBtn.onclick = () => adminResetEmployeePassword(emp.code, emp.name);
+                    actions.appendChild(resetBtn);
+                }
+                if (emp.code !== currentEmpCode) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'text-red-600 hover:text-red-800 font-bold';
+                    delBtn.title = 'حذف الموظف';
+                    delBtn.setAttribute('aria-label', 'حذف ' + emp.name);
+                    delBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    delBtn.onclick = () => adminRemoveDynamicEmployee(emp.code, emp.name);
+                    actions.appendChild(delBtn);
+                }
+                row.appendChild(actions);
                 listEl.appendChild(row);
             });
         }
 
-        window.adminAddNewEmployee = function() {
-            if (currentEmpCode !== SYSTEM_ADMIN_CODE) return;
+        window.adminAddNewEmployee = async function() {
+            if (!currentUserIsAdmin) return;
             const codeInp = document.getElementById('admin-new-emp-code');
             const nameInp = document.getElementById('admin-new-emp-name');
             const code = codeInp.value.trim();
@@ -2132,59 +2323,73 @@
             if (!code || !name) {
                 return showToast('برجاء إدخال الكود الوظيفي واسم الموظف', 'error');
             }
-
-            let dynamicEmployees = {};
             try {
-                dynamicEmployees = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}');
-            } catch (e) {}
-
-            dynamicEmployees[code] = name;
-            localStorage.setItem('treasury_dynamic_employees', JSON.stringify(dynamicEmployees));
-
-            codeInp.value = '';
-            nameInp.value = '';
-            renderAdminAddedEmployees();
-            showToast(`تمت إضافة وتفعيل الموظف (${name}) بكود (${code}) في قاعدة بيانات النظام فوراً`, 'success');
+                await apiRequest('/api/admin/employees', { method: 'POST', body: { code, name } });
+                codeInp.value = '';
+                nameInp.value = '';
+                renderAdminAddedEmployees();
+                showToast(`تمت إضافة وتفعيل الموظف (${name}) بكود (${code}) في قاعدة بيانات النظام فوراً`, 'success');
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
         };
 
-        window.adminRemoveDynamicEmployee = function(code) {
-            if (currentEmpCode !== SYSTEM_ADMIN_CODE) return;
-            let dynamicEmployees = {};
+        window.adminRemoveDynamicEmployee = async function(code, name) {
+            if (!currentUserIsAdmin) return;
+            if (!confirm(`هل تريد حذف صلاحية دخول الموظف (${name || code})؟ ستبقى سجلاته محفوظة في قاعدة البيانات.`)) return;
             try {
-                dynamicEmployees = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}');
-            } catch (e) {}
-            delete dynamicEmployees[code];
-            localStorage.setItem('treasury_dynamic_employees', JSON.stringify(dynamicEmployees));
-            renderAdminAddedEmployees();
-            showToast('تم حذف الموظف المضاف بنجاح', 'info');
+                await apiRequest('/api/admin/employees', { method: 'DELETE', body: { code } });
+                renderAdminAddedEmployees();
+                showToast('تم حذف الموظف بنجاح', 'info');
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
         };
 
-        window.adminPublishLocalUpdate = function() {
-            if (currentEmpCode !== SYSTEM_ADMIN_CODE) return;
+        window.adminResetEmployeePassword = async function(code, name) {
+            if (!currentUserIsAdmin) return;
+            if (!confirm(`إعادة تعيين كلمة مرور (${name || code})؟ سيُطلب منه إنشاء كلمة مرور جديدة عند الدخول القادم.`)) return;
+            try {
+                await apiRequest('/api/admin/employees', { method: 'PATCH', body: { code } });
+                renderAdminAddedEmployees();
+                showToast('تمت إعادة تعيين كلمة المرور بنجاح', 'success');
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        };
+
+        window.adminPublishLocalUpdate = async function() {
+            if (!currentUserIsAdmin) return;
             const ver = document.getElementById('admin-update-version').value.trim();
             const notes = document.getElementById('admin-update-notes').value.trim();
             if (!ver && !notes) {
                 return showToast('برجاء إدخال رقم الإصدار أو ملاحظات التحديث', 'error');
             }
+            try {
+                await apiRequest('/api/settings', { method: 'PUT', body: { system_version: ver, update_notes: notes } });
+            } catch (e) {
+                return showToast(e.message, 'error');
+            }
             if (ver) {
-                localStorage.setItem('treasury_custom_system_version', ver);
+                systemSettings.system_version = ver;
                 const verLabel = document.getElementById('current-system-version-label');
                 if (verLabel) verLabel.innerText = ver;
             }
-            if (notes) {
-                localStorage.setItem('treasury_custom_update_notes', notes);
-            }
-            document.getElementById('update-status-text').innerHTML = `<span class="text-emerald-600 font-bold"><i class="fas fa-check-circle ml-1"></i>تم اعتماد التحديث (${ver || SYSTEM_VERSION}) ${notes ? '- ' + notes : ''}</span>`;
-            showToast('تم تطبيق ونشر التحديث على النظام بنجاح', 'success');
+            if (notes) systemSettings.update_notes = notes;
+            const statusEl = document.getElementById('update-status-text');
+            statusEl.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fas fa-check-circle ml-1"></i></span>';
+            statusEl.firstChild.appendChild(document.createTextNode(`تم اعتماد التحديث (${ver || SYSTEM_VERSION}) ${notes ? '- ' + notes : ''}`));
+            showToast('تم تطبيق ونشر التحديث لجميع المستخدمين بنجاح', 'success');
         };
 
-        window.adminExportUpdateManifest = function() {
-            if (currentEmpCode !== SYSTEM_ADMIN_CODE) return;
-            const ver = document.getElementById('admin-update-version').value.trim() || SYSTEM_VERSION;
-            const notes = document.getElementById('admin-update-notes').value.trim() || "تحديث عام للنظام";
-            let dynamicEmployees = {};
+        window.adminExportUpdateManifest = async function() {
+            if (!currentUserIsAdmin) return;
+            const ver = document.getElementById('admin-update-version').value.trim() || systemSettings.system_version || SYSTEM_VERSION;
+            const notes = document.getElementById('admin-update-notes').value.trim() || systemSettings.update_notes || "تحديث عام للنظام";
+            const employeesMap = {};
             try {
-                dynamicEmployees = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}');
+                const data = await apiRequest('/api/admin/employees');
+                (data.employees || []).forEach(e => { employeesMap[e.code] = e.name; });
             } catch (e) {}
 
             const manifest = {
@@ -2192,7 +2397,7 @@
                 releaseDate: new Date().toISOString(),
                 notes: notes,
                 officialUrl: OFFICIAL_SYSTEM_URL,
-                employees: dynamicEmployees
+                employees: employeesMap
             };
 
             const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest, null, 2))}`;
@@ -2212,47 +2417,31 @@
             btn.disabled = true;
 
             try {
-                if (navigator.onLine) {
-                    const res = await fetch(`${OFFICIAL_SYSTEM_URL}update.json?_t=${Date.now()}`, { cache: 'no-store' });
-                    if (res.ok) {
-                        const remoteData = await res.json();
-                        if (remoteData && remoteData.employees) {
-                            let currentDyn = {};
-                            try { currentDyn = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}'); } catch(e) {}
-                            const merged = { ...currentDyn, ...remoteData.employees };
-                            localStorage.setItem('treasury_dynamic_employees', JSON.stringify(merged));
-                        }
-                        if (remoteData && remoteData.version) {
-                            localStorage.setItem('treasury_custom_system_version', remoteData.version);
-                            const verLabel = document.getElementById('current-system-version-label');
-                            if (verLabel) verLabel.innerText = remoteData.version;
-                        }
-                        btn.innerHTML = '<i class="fas fa-sync-alt ml-2"></i>فحص ومزامنة التحديثات من الخادم';
-                        btn.disabled = false;
-                        statusText.innerHTML = `<span class="text-emerald-600 font-bold"><i class="fas fa-shield-alt ml-1"></i>تمت المزامنة بنجاح! (${remoteData.version || SYSTEM_VERSION}) ${remoteData.notes ? '- ' + remoteData.notes : ''}</span>`;
-                        showToast("تمت مزامنة التحديثات والبيانات من الموقع بنجاح", "success");
-                        return;
-                    }
-                }
-            } catch (e) {}
-
-            setTimeout(() => {
+                await Promise.all([cloudStore.flush(), syncRecordsToCloud()]);
+                const data = await apiRequest('/api/settings');
+                systemSettings = data.settings || {};
+                const activeVer = systemSettings.system_version || SYSTEM_VERSION;
+                const activeNotes = systemSettings.update_notes || '';
+                const verLabel = document.getElementById('current-system-version-label');
+                if (verLabel) verLabel.innerText = activeVer;
+                statusText.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fas fa-shield-alt ml-1"></i></span>';
+                statusText.firstChild.appendChild(document.createTextNode(`تمت المزامنة مع قاعدة البيانات بنجاح! (${activeVer}) ${activeNotes ? '- ' + activeNotes : ''}`));
+                showToast("تمت مزامنة جميع البيانات مع قاعدة البيانات بنجاح", "success");
+            } catch (e) {
+                showToast(e.message || 'تعذر الاتصال بقاعدة البيانات', 'error');
+            } finally {
                 btn.innerHTML = '<i class="fas fa-sync-alt ml-2"></i>فحص ومزامنة التحديثات من الخادم';
                 btn.disabled = false;
-                const activeVer = localStorage.getItem('treasury_custom_system_version') || SYSTEM_VERSION;
-                const activeNotes = localStorage.getItem('treasury_custom_update_notes') || '';
-                statusText.innerHTML = `<span class="text-emerald-600 font-bold"><i class="fas fa-shield-alt ml-1"></i>نظامك محمي ومحدث بالكامل! (${activeVer}) ${activeNotes ? '- ' + activeNotes : ''}</span>`;
-                showToast("الأنظمة تعمل بأحدث إصدار", "success");
-            }, 900);
+            }
         };
 
         window.exportBackup = function() {
             try {
                 const data = {
                     records: records,
-                    suspense: localStorage.getItem(userPrefix + 'treasury_suspense') ? JSON.parse(localStorage.getItem(userPrefix + 'treasury_suspense')) : [],
+                    suspense: cloudStore.getItem('treasury_suspense') ? JSON.parse(cloudStore.getItem('treasury_suspense')) : [],
                     queueNumber: currentQueueNumber,
-                    currentState: localStorage.getItem(userPrefix + SYSTEM_STATE_KEY) ? JSON.parse(localStorage.getItem(userPrefix + SYSTEM_STATE_KEY)) : {}
+                    currentState: cloudStore.getItem(SYSTEM_STATE_KEY) ? JSON.parse(cloudStore.getItem(SYSTEM_STATE_KEY)) : {}
                 };
                 const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(data))}`;
                 const downloadAnchor = document.createElement('a');
@@ -2279,17 +2468,17 @@
                         saveRecordsToStorage();
                     }
                     if (data.suspense) {
-                        localStorage.setItem(userPrefix + 'treasury_suspense', JSON.stringify(data.suspense));
+                        cloudStore.setItem('treasury_suspense', JSON.stringify(data.suspense));
                     }
                     if (data.queueNumber !== undefined) {
                         currentQueueNumber = data.queueNumber;
-                        localStorage.setItem(userPrefix + 'treasury_queue_number', currentQueueNumber);
+                        cloudStore.setItem('treasury_queue_number', currentQueueNumber);
                         if(document.getElementById('window-queue-input')) {
                             document.getElementById('window-queue-input').value = String(currentQueueNumber).padStart(3, '0');
                         }
                     }
                     if (data.currentState) {
-                        localStorage.setItem(userPrefix + SYSTEM_STATE_KEY, JSON.stringify(data.currentState));
+                        cloudStore.setItem(SYSTEM_STATE_KEY, JSON.stringify(data.currentState));
                     }
                     showToast("تم استيراد نسخة الخزينة واستعادة السجلات بنجاح!", "success");
                     renderRegistry();
@@ -2311,25 +2500,80 @@
             setTimeout(() => document.getElementById('employee-code').focus(), 100);
         }
         
-        window.logoutSystem = function() {
-            saveCurrentState();
-            window.location.reload(); 
+        window.logoutSystem = async function() {
+            try {
+                saveCurrentState();
+                await Promise.all([cloudStore.flush(), syncRecordsToCloud()]);
+                await apiRequest('/api/auth/logout', { method: 'POST' });
+            } catch (e) {}
+            window.location.reload();
         };
 
-        window.verifyLogin = function() {
+        let loginSetupMode = false;
+        let loginInProgress = false;
+
+        window.resetLoginSetupMode = function() {
+            loginSetupMode = false;
+            document.getElementById('password-setup-section').classList.add('hidden');
+            document.getElementById('employee-password').value = '';
+            document.getElementById('employee-password-confirm').value = '';
+        };
+
+        window.verifyLogin = async function() {
+            if (loginInProgress) return;
             const empCode = document.getElementById('employee-code').value.trim();
-            const empDb = getEmployeeDatabase();
-            if (empCode && empDb[empCode]) {
-                currentEmpCode = empCode;
-                currentUser = empDb[empCode];
-                userPrefix = 'emp_' + empCode + '_';
-                saveLoginCodeToHistory(empCode, currentUser);
+            const password = document.getElementById('employee-password').value;
+            const confirmPassword = document.getElementById('employee-password-confirm').value;
+
+            if (!empCode) return showToast("برجاء إدخال الكود الوظيفي", "error");
+            if (loginSetupMode) {
+                if (password.length < 6) return showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "error");
+                if (password !== confirmPassword) return showToast("كلمتا المرور غير متطابقتين", "error");
+            }
+
+            const btn = document.getElementById('login-submit-btn');
+            loginInProgress = true;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            try {
+                const data = await apiRequest('/api/auth/login', {
+                    method: 'POST',
+                    body: { code: empCode, password, setup: loginSetupMode },
+                });
+                if (data.needsSetup) {
+                    loginSetupMode = true;
+                    document.getElementById('password-setup-hint').innerText =
+                        `مرحباً ${data.name} — أول دخول لهذا الحساب: قم بإنشاء كلمة مرور خاصة بك (6 أحرف على الأقل)`;
+                    document.getElementById('password-setup-section').classList.remove('hidden');
+                    document.getElementById(password ? 'employee-password-confirm' : 'employee-password').focus();
+                    showToast("قم بإنشاء كلمة مرور لحسابك ثم اضغط دخول", "info");
+                    return;
+                }
+                applySessionUser(data.user);
+                saveLoginCodeToHistory(data.user.code, data.user.name);
                 hideSavedCodesDropdown();
-                grantSystemAccess();
-            } else {
-                showToast("الكود الوظيفي غير صحيح أو غير مسجل في النظام", "error");
+                resetLoginSetupMode();
+                await grantSystemAccess();
+            } catch (e) {
+                showToast(e.message || "تعذر تسجيل الدخول", "error");
+            } finally {
+                loginInProgress = false;
+                btn.disabled = false;
+                btn.innerHTML = 'دخول';
             }
         };
+
+        async function restoreCloudSession() {
+            try {
+                const data = await apiRequest('/api/auth/me');
+                if (data && data.user) {
+                    applySessionUser(data.user);
+                    await grantSystemAccess();
+                }
+            } catch (e) {
+                showToast(e.message || 'تعذر الاتصال بقاعدة البيانات', 'error');
+            }
+        }
 
         // ==========================================
         // نظام تخزين IndexedDB لدعم عدد لا نهائي من العمليات في السجل بدون تهنيج
@@ -2382,27 +2626,16 @@
 
         async function saveRecordsToStorage() {
             if (!userPrefix) return;
-            try {
-                const db = await openInfiniteDB();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(IDB_STORE, 'readwrite');
-                    const store = tx.objectStore(IDB_STORE);
-                    store.put({ prefix: userPrefix, records: records, updatedAt: Date.now() });
-                    tx.oncomplete = () => resolve();
-                    tx.onerror = (e) => reject(e);
-                });
-            } catch (e) {}
-
-            try {
-                localStorage.setItem(userPrefix + 'treasury_records', JSON.stringify(records));
-            } catch (quotaErr) {
-                try {
-                    localStorage.setItem(userPrefix + 'treasury_records', JSON.stringify(records.slice(0, 500)));
-                } catch (e2) {}
-            }
+            await syncRecordsToCloud();
         }
 
         async function grantSystemAccess() {
+            try {
+                await loadUserCloudData();
+            } catch (e) {
+                showToast(e.message || 'تعذر تحميل البيانات من قاعدة البيانات', 'error');
+                return;
+            }
             document.getElementById('header-user-name').innerText = currentUser;
             const wahaSigEl = document.getElementById('waha-operator-signature');
             if (wahaSigEl) wahaSigEl.value = stripEmployeeTitle(currentUser);
@@ -2412,18 +2645,17 @@
             const savedQueueVisibility = localStorage.getItem('treasury_show_queue_panel') === 'true';
             window.toggleQueuePanel(savedQueueVisibility);
 
-            currentQueueNumber = parseInt(localStorage.getItem(userPrefix + 'treasury_queue_number') || '0');
+            currentQueueNumber = parseInt(cloudStore.getItem('treasury_queue_number') || '0');
             if(document.getElementById('window-queue-input')) {
                 document.getElementById('window-queue-input').value = String(currentQueueNumber).padStart(3, '0');
             }
 
-            records = await loadRecordsFromInfiniteStorage(userPrefix);
             selectedRecordSerials.clear();
             initRegistryPeriodControls();
             renderRegistry();
 
             document.getElementById('suspense-container').innerHTML = '';
-            const savedSuspense = localStorage.getItem(userPrefix + 'treasury_suspense');
+            const savedSuspense = cloudStore.getItem('treasury_suspense');
             if(savedSuspense) {
                 try {
                     const parsed = JSON.parse(savedSuspense);
@@ -2636,11 +2868,11 @@
             else if (systemType === 'bank') prefix = 'BNK';
             else if (systemType === 'currency') prefix = 'CUR';
 
-            let counters = JSON.parse(localStorage.getItem(userPrefix + 'treasury_counters') || '{}');
+            let counters = JSON.parse(cloudStore.getItem('treasury_counters') || '{}');
             let todayKey = prefix + '-' + dateString;
             if (!counters[todayKey]) counters[todayKey] = 1;
             else counters[todayKey]++;
-            localStorage.setItem(userPrefix + 'treasury_counters', JSON.stringify(counters));
+            cloudStore.setItem('treasury_counters', JSON.stringify(counters));
             return `${todayKey}-${counters[todayKey].toString().padStart(4,'0')}`;
         }
 
@@ -2755,7 +2987,7 @@
 
         window.callNextCustomer = function() {
             currentQueueNumber++;
-            localStorage.setItem(userPrefix + 'treasury_queue_number', currentQueueNumber);
+            cloudStore.setItem('treasury_queue_number', currentQueueNumber);
             const customerPhone = generateRandomEgyptianPhone();
             document.getElementById('window-queue-input').value = String(currentQueueNumber).padStart(3, '0');
             document.getElementById('window-customer-input').value = customerPhone;
@@ -2768,7 +3000,7 @@
             showCustomConfirm("تأكيد تصفير الدور والبدء من جديد (0)؟", (confirmed) => {
                 if(confirmed) {
                     currentQueueNumber = 0;
-                    localStorage.setItem(userPrefix + 'treasury_queue_number', currentQueueNumber);
+                    cloudStore.setItem('treasury_queue_number', currentQueueNumber);
                     document.getElementById('window-queue-input').value = '000';
                     document.getElementById('window-customer-input').value = '---';
                     showToast("تم تصفير رقم الدور بنجاح", "success");
@@ -3053,7 +3285,7 @@
                 const statement = div.querySelector('.sus-statement').value;
                 if(amount || statement) items.push({ amount, statement });
             });
-            localStorage.setItem(userPrefix + 'treasury_suspense', JSON.stringify(items));
+            cloudStore.setItem('treasury_suspense', JSON.stringify(items));
         }
 
         window.addSuspenseRow = function(amount = '', statement = '') {
@@ -4660,14 +4892,7 @@
                 }, 60000);
             }
 
-            setTimeout(() => {
-                const cloudIcon = document.getElementById('cloud-icon');
-                const cloudText = document.getElementById('cloud-text');
-                if(cloudIcon && cloudText) {
-                    cloudIcon.className = 'fas fa-shield-alt text-emerald-400';
-                    cloudText.innerText = 'النظام آمن ومفعل';
-                }
-            }, 800);
+            restoreCloudSession();
         });
     </script>
 </body>
