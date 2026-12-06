@@ -2518,50 +2518,51 @@
             document.getElementById('employee-password').value = '';
             document.getElementById('employee-password-confirm').value = '';
         };
-
+       
         window.verifyLogin = async function() {
-            if (loginInProgress) return;
-            const empCode = document.getElementById('employee-code').value.trim();
-            const password = document.getElementById('employee-password').value;
-            const confirmPassword = document.getElementById('employee-password-confirm').value;
+    if (loginInProgress) return;
+    const codeInput = document.getElementById('employee-code');
+    const code = (codeInput ? codeInput.value : '').trim();
+    if (!code) {
+        showToast("يرجى إدخال الكود الوظيفي", "error");
+        if (codeInput) codeInput.focus();
+        return;
+    }
 
-            if (!empCode) return showToast("برجاء إدخال الكود الوظيفي", "error");
-            if (loginSetupMode) {
-                if (password.length < 6) return showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "error");
-                if (password !== confirmPassword) return showToast("كلمتا المرور غير متطابقتين", "error");
-            }
+    const btn = document.getElementById('login-submit-btn') || document.querySelector('#login-screen button[onclick*="verifyLogin"]');
+    const originalBtnHTML = btn ? btn.innerHTML : 'دخول';
+    loginInProgress = true;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i> جاري الدخول...';
+    }
 
-            const btn = document.getElementById('login-submit-btn');
-            loginInProgress = true;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            try {
-                const data = await apiRequest('/api/auth/login', {
-                    method: 'POST',
-                    body: { code: empCode, password, setup: loginSetupMode },
-                });
-                if (data.needsSetup) {
-                    loginSetupMode = true;
-                    document.getElementById('password-setup-hint').innerText =
-                        `مرحباً ${data.name} — أول دخول لهذا الحساب: قم بإنشاء كلمة مرور خاصة بك (6 أحرف على الأقل)`;
-                    document.getElementById('password-setup-section').classList.remove('hidden');
-                    document.getElementById(password ? 'employee-password-confirm' : 'employee-password').focus();
-                    showToast("قم بإنشاء كلمة مرور لحسابك ثم اضغط دخول", "info");
-                    return;
-                }
-                applySessionUser(data.user);
-                saveLoginCodeToHistory(data.user.code, data.user.name);
-                hideSavedCodesDropdown();
-                resetLoginSetupMode();
-                await grantSystemAccess();
-            } catch (e) {
-                showToast(e.message || "تعذر تسجيل الدخول", "error");
-            } finally {
-                loginInProgress = false;
-                btn.disabled = false;
-                btn.innerHTML = 'دخول';
-            }
-        };
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ empCode: code, code: code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.user) {
+            throw new Error(data.error || "الكود الوظيفي غير صحيح");
+        }
+
+        applySessionUser(data.user);
+        saveLoginCodeToHistory(data.user.code, data.user.name);
+        hideSavedCodesDropdown();
+        resetLoginSetupMode();
+        await grantSystemAccess();
+    } catch (e) {
+        showToast(e.message || "تعذر تسجيل الدخول", "error");
+    } finally {
+        loginInProgress = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHTML;
+        }
+    }
+};
 
         async function restoreCloudSession() {
             try {
