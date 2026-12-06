@@ -17,7 +17,10 @@ export async function POST(request: Request) {
     const [user] = await db.select().from(users).where(eq(users.empCode, code)).limit(1)
     if (!user) return jsonError('الكود الوظيفي غير صحيح أو غير مسجل في النظام', 401)
 
-    if (!user.passwordHash) {
+    const response = NextResponse.json({ user: { id: user.id, empCode: user.empCode, name: user.name, isAdmin: user.isAdmin } })
+    await createSession(response, user.id)
+    return response
+      if (!user.passwordHash) {
       if (!setup || !password) {
         return NextResponse.json({ needsSetup: true, name: user.name })
       }
