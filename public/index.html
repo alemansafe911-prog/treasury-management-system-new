@@ -1827,7 +1827,7 @@
                 row.onclick = () => {
                     input.value = item.code;
                     hideSavedCodesDropdown();
-                    document.getElementById('employee-password').focus();
+                   window.verifyLogin();
                 };
                 dd.appendChild(row);
             });
@@ -2564,18 +2564,9 @@
     }
 };
 
-        async function restoreCloudSession() {
-            try {
-                const data = await apiRequest('/api/auth/me');
-                if (data && data.user) {
-                    applySessionUser(data.user);
-                    await grantSystemAccess();
-                }
-            } catch (e) {
-                showToast(e.message || 'تعذر الاتصال بقاعدة البيانات', 'error');
-            }
-        }
-
+     async function restoreCloudSession() {
+    try { await apiRequest('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+}
         // ==========================================
         // نظام تخزين IndexedDB لدعم عدد لا نهائي من العمليات في السجل بدون تهنيج
         // ==========================================
