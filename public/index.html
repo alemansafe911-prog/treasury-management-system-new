@@ -1060,13 +1060,13 @@
             <h2 class="text-3xl font-bold text-center relative z-10">تسجيل الدخول للنظام</h2>
             
             <div class="w-full relative z-20 mt-2" id="employee-code-wrapper">
-                <input type="text" id="employee-code" autocomplete="off" class="w-full text-center text-2xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-4 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="أدخل الكود الوظيفي الخاص بك" ondblclick="showSavedCodesDropdown()" onkeydown="handleEmployeeCodeKeydown(event)" onkeypress="if(event.key === 'Enter') document.getElementById('employee-password').focus()">
+<input type="text" id="employee-code" autocomplete="username" placeholder="أدخل الكود الوظيفي" class="w-full text-center text-2xl font-black tracking-wider py-3.5 px-4 rounded-xl bg-slate-900/90 border-2 border-slate-700 text-white focus:border-emerald-500 focus:outline-none transition" oninput="handleEmployeeCodeInput(this)" onfocus="showSavedCodesDropdown()" onkeydown="handleEmployeeCodeKeydown(event)" onkeypress="if(event.key === 'Enter') window.verifyLogin()">
                 
                 <!-- قائمة الأكواد التي فتحت سابقاً فقط -->
                 <div id="saved-codes-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/60 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-700"></div>
             </div>
 
-            <div class="w-full flex flex-col gap-3 relative z-10">
+          <div class="hidden w-full flex flex-col gap-3 relative z-10">
                 <label for="employee-password" class="sr-only">كلمة المرور</label>
                 <input type="password" id="employee-password" autocomplete="current-password" class="w-full text-center text-xl font-bold border-2 border-slate-600 bg-slate-700 text-white rounded-xl p-3 focus:outline-none focus:border-emerald-500 transition-colors" placeholder="كلمة المرور" onkeydown="if(event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) window.verifyLogin()">
                 <div id="password-setup-section" class="hidden w-full flex flex-col gap-2">
