@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       if (!valid) return jsonError('كلمة المرور غير صحيحة', 401)
     }
 
-    const response = NextResponse.json({
+     response = NextResponse.json({
       user: { code: user.empCode, name: user.name, isAdmin: user.isAdmin },
     })
     await createSession(response, user.id)
