@@ -9,7 +9,7 @@ const MAX_BATCH = 500
 type ClientRecord = { serial?: unknown; type?: unknown; timestamp?: unknown; [key: string]: unknown }
 
 export async function GET() {
-return withUser(async (user) => {
+return withAuth(async (user) => {
     const rows = await db
       .select({ data: records.data })
       .from(records)
@@ -21,7 +21,7 @@ return NextResponse.json({ records: rows.map((r) => r.data) })
 
 /** Inserts new records or updates existing ones (matched by serial). */
 export async function POST(request: Request) {
-  return withUser(async (user) => {
+  return withAuth(async (user) => {
     const body = await request.json().catch(() => null)
     const incoming: ClientRecord[] = Array.isArray(body?.records) ? body.records : []
     if (incoming.length === 0) return NextResponse.json({ saved: 0 })
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  return withUser(async (user) => {
+  return withAuth(async (user) => {
     const body = await request.json().catch(() => null)
     const serials: string[] = Array.isArray(body?.serials)
       ? body.serials.filter((s: unknown): s is string => typeof s === 'string')
