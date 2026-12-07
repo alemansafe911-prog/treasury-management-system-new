@@ -5007,6 +5007,126 @@
   // فحص دوري ونبضة نشاط كل 25 ثانية
   setInterval(checkSessionMode, 25000);
 })();
+<script>
+(function () {
+  let readOnlyBanner = null;
+  let isCurrentlyReadOnly = false;
+
+  function showReadOnlyBanner() {
+    if (readOnlyBanner) return;
+    readOnlyBanner = document.createElement('div');
+    readOnlyBanner.id = 'concurrent-readonly-banner';
+    readOnlyBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;text-align:center;padding:12px 16px;font-size:15px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,0.35);direction:rtl;';
+    readOnlyBanner.innerHTML = '⚠️ تنبيه: هذا الحساب مفتوح حالياً على جهاز آخر. تم تفعيل <u>وضع العرض فقط</u> — يمكنك مشاهدة البيانات والسجلات، ولكن الكتابة والاحتساب محجوبة.';
+    document.body.prepend(readOnlyBanner);
+    document.body.style.paddingTop = '52px';
+  }
+
+  function hideReadOnlyBanner() {
+    if (readOnlyBanner) {
+      readOnlyBanner.remove();
+      readOnlyBanner = null;
+      document.body.style.paddingTop = '';
+    }
+  }
+
+  function lockEditingControls() {
+    if (!isCurrentlyReadOnly) return;
+
+    document.querySelectorAll('input, textarea, select').forEach((el) => {
+      const placeholder = (el.getAttribute('placeholder') || '').toLowerCase();
+      const id = (el.id || '').toLowerCase();
+      const isSearch = placeholder.includes('بحث') || id.includes('search') || id.includes('filter');
+      if (!isSearch && !el.disabled) {
+        el.disabled = true;
+        el.readOnly = true;
+        el.dataset.lockedBySession = 'true';
+        el.style.cursor = 'not-allowed';
+        el.style.opacity = '0.72';
+      }
+    });
+
+    const allowedKeywords = [
+      'دخول', 'خروج', 'logout', 'السجل', 'سجل', 'الشباك', 'الجرد',
+      'البيان البنكي', 'العملة', 'تقرير', 'عرض', 'طباعة', 'تحديث',
+      'بحث', 'إغلاق', 'close', 'tab', 'مواقيت', 'إذاعة', 'حجم الرقم', '100%'
+    ];
+
+    document.querySelectorAll('button').forEach((btn) => {
+      const text = (btn.innerText || btn.textContent || '').trim().toLowerCase();
+      const id = (btn.id || '').toLowerCase();
+      const isTabBtn = btn.classList.contains('tab-btn');
+      const isAllowed = isTabBtn || allowedKeywords.some((kw) => text.includes(kw.toLowerCase()) || id.includes(kw.toLowerCase()));
+
+      if (!isAllowed && !btn.disabled) {
+        btn.disabled = true;
+        btn.dataset.lockedBySession = 'true';
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.5';
+      }
+    });
+  }
+
+  function unlockEditingControls() {
+    document.querySelectorAll('[data-locked-by-session="true"]').forEach((el) => {
+      el.disabled = false;
+      if ('readOnly' in el) el.readOnly = false;
+      delete el.dataset.lockedBySession;
+      el.style.cursor = '';
+      el.style.opacity = '';
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (!isCurrentlyReadOnly) return;
+    if (e.key === 'F8' || (e.ctrlKey && (e.key === 's' || e.key === 'S'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  async function checkSessionMode() {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const user = data && data.user;
+
+      if (!user) {
+        isCurrentlyReadOnly = false;
+        hideReadOnlyBanner();
+        unlockEditingControls();
+        return;
+      }
+
+      if (user.isReadOnly) {
+        isCurrentlyReadOnly = true;
+        showReadOnlyBanner();
+        lockEditingControls();
+      } else if (isCurrentlyReadOnly) {
+        isCurrentlyReadOnly = false;
+        hideReadOnlyBanner();
+        unlockEditingControls();
+      }
+    } catch (e) {}
+  }
+
+  const observer = new MutationObserver(() => {
+    if (isCurrentlyReadOnly) lockEditingControls();
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+    checkSessionMode();
+  } else {
+    window.addEventListener('DOMContentLoaded', () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      checkSessionMode();
+    });
+  }
+
+  setInterval(checkSessionMode, 15000);
+})();
 </script>
 </body>
 </html>
