@@ -10,7 +10,7 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number)
 
 export const SESSION_COOKIE = 'treasury_session'
 const SESSION_DAYS = 30
-const LOCK_TIMEOUT_MS = 2 * 60 * 1000 // دقيقتان
+const LOCK_TIMEOUT_MS = 2 * 60 * 1000
 
 export type SessionUser = {
   id: number
@@ -50,10 +50,8 @@ export async function createSession(response: NextResponse, userId: number) {
   const now = new Date()
   const activeThreshold = new Date(now.getTime() - LOCK_TIMEOUT_MS)
 
-  // حذف الجلسات المنتهية
   await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)))
 
-  // فحص هل توجد جلسة أساسية نشطة حالياً على جهاز آخر
   const activePrimary = await db
     .select({ tokenHash: sessions.tokenHash })
     .from(sessions)
@@ -109,7 +107,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const tokenHash = hashToken(token)
   const now = new Date()
 
-  const [row] = await db
+  const [user] = await db
     .select({
       id: users.id,
       empCode: users.empCode,
@@ -122,36 +120,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
     .limit(1)
 
-if (!user) return null
+  if (!user) return null
 
-  // تحديث نشاط الجلسة الأساسية باستمرار طالما الصفحة مفتوحة
   if (!user.isReadOnly) {
     await db
       .update(sessions)
-      .set({ lastActiveAt: new Date() })
+      .set({ lastActiveAt: now })
       .where(eq(sessions.tokenHash, tokenHash))
-  } else {
-    // التحقق هل الجلسة الأساسية ما زالت نشطة؟ لو خرجت أو مر دقيقتان، ترقية هذه الجلسة لتصبح أساسية
-    const activePrimary = await db
-      .select({ tokenHash: sessions.tokenHash })
-      .from(sessions)
-      .where(
-        and(
-          eq(sessions.userId, user.id),
-          eq(sessions.isReadOnly, false),
-          gt(sessions.lastActiveAt, new Date(now.getTime() - LOCK_TIMEOUT_MS)),
-          gt(sessions.expiresAt, now)
-        )
-      )
-      .limit(1)
-
-    if (activePrimary.length === 0) {
-      await db
-        .update(sessions)
-        .set({ isReadOnly: false, lastActiveAt: new Date() })
-        .where(eq(sessions.tokenHash, tokenHash))
-      user.isReadOnly = false
-    }
   }
 
   return user
@@ -163,7 +138,6 @@ export function jsonError(message: string, status: number) {
 
 type HandlerFn = (user: SessionUser, req?: NextRequest) => Promise<NextResponse>
 
-/** Runs the handler with the logged-in user, or returns 401/403. */
 export async function withAuth(
   handler: HandlerFn,
   opts: { admin?: boolean; allowReadOnly?: boolean } = {},
@@ -181,3 +155,5 @@ export async function withAuth(
     return jsonError('حدث خطأ أثناء تنفيذ العملية على الخادم', 500)
   }
 }
+
+export const withUser = withAuth
