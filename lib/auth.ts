@@ -122,17 +122,39 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
     .limit(1)
 
-  if (!row) return null
+if (!user) return null
 
-  // تحديث وقت نشاط الجلسة الأساسية تلقائياً
-  if (!row.isReadOnly) {
+  // تحديث نشاط الجلسة الأساسية باستمرار طالما الصفحة مفتوحة
+  if (!user.isReadOnly) {
     await db
       .update(sessions)
-      .set({ lastActiveAt: now })
+      .set({ lastActiveAt: new Date() })
       .where(eq(sessions.tokenHash, tokenHash))
+  } else {
+    // التحقق هل الجلسة الأساسية ما زالت نشطة؟ لو خرجت أو مر دقيقتان، ترقية هذه الجلسة لتصبح أساسية
+    const activePrimary = await db
+      .select({ tokenHash: sessions.tokenHash })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.userId, user.id),
+          eq(sessions.isReadOnly, false),
+          gt(sessions.lastActiveAt, new Date(now.getTime() - LOCK_TIMEOUT_MS)),
+          gt(sessions.expiresAt, now)
+        )
+      )
+      .limit(1)
+
+    if (activePrimary.length === 0) {
+      await db
+        .update(sessions)
+        .set({ isReadOnly: false, lastActiveAt: new Date() })
+        .where(eq(sessions.tokenHash, tokenHash))
+      user.isReadOnly = false
+    }
   }
 
-  return row
+  return user
 }
 
 export function jsonError(message: string, status: number) {
