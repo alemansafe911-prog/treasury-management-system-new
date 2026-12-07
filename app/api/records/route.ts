@@ -9,7 +9,7 @@ const MAX_BATCH = 500
 type ClientRecord = { serial?: unknown; type?: unknown; timestamp?: unknown; [key: string]: unknown }
 
 export async function GET() {
-  return withUser(async (user) => {
+return withUser(async (user) => {
     const rows = await db
       .select({ data: records.data })
       .from(records)
