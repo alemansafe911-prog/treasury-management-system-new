@@ -157,7 +157,9 @@ export function withAuth(
         const user = await getSessionUser()
         if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
         if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
-        if (user.isReadOnly && !opts.allowReadOnly) {
+        // السماح بعرض البيانات (GET) دائماً، ومنع الحفظ والتعديل (POST/PUT/DELETE) في وضع القراءة فقط
+        const isReadRequest = req.method === 'GET' || opts.allowReadOnly
+        if (user.isReadOnly && !isReadRequest) {
           return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالحفظ أو التعديل', 403)
         }
         return await handler(user, req)
@@ -176,7 +178,9 @@ export function withAuth(
       const user = await getSessionUser()
       if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
       if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
-      if (user.isReadOnly && !opts.allowReadOnly) {
+      // السماح بعرض البيانات (GET) دائماً، ومنع الحفظ والتعديل (POST/PUT/DELETE) في وضع القراءة فقط
+      const isReadRequest = req.method === 'GET' || opts.allowReadOnly
+      if (user.isReadOnly && !isReadRequest) {
         return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالحفظ أو التعديل', 403)
       }
       return await handler(user, req, context)
