@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { and, asc, eq, ne } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { sessions, users } from '@/lib/db/schema'
-import { jsonError, withUser } from '@/lib/auth'
+import { jsonError, withAuth } from '@/lib/auth'
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,32}$/
 
