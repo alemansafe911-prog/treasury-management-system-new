@@ -4887,5 +4887,126 @@
             restoreCloudSession();
         });
     </script>
+<script>
+(function () {
+  let readOnlyBanner = null;
+  let isCurrentlyReadOnly = false;
+
+  function showReadOnlyBanner() {
+    if (readOnlyBanner) return;
+    readOnlyBanner = document.createElement('div');
+    readOnlyBanner.id = 'concurrent-readonly-banner';
+    readOnlyBanner.style.cssText = [
+      'position: fixed',
+      'top: 0',
+      'left: 0',
+      'right: 0',
+      'z-index: 999999',
+      'background: linear-gradient(90deg, #b45309, #d97706)',
+      'color: #ffffff',
+      'text-align: center',
+      'padding: 12px 16px',
+      'font-size: 15px',
+      'font-weight: bold',
+      'box-shadow: 0 4px 12px rgba(0,0,0,0.25)',
+      'direction: rtl',
+      'font-family: inherit'
+    ].join(';');
+    readOnlyBanner.innerHTML = '⚠️ تنبيه: هذا الحساب مفتوح حالياً على جهاز آخر. تم تفعيل <u>وضع العرض فقط</u> — يمكنك مشاهدة البيانات والسجلات، ولكن الكتابة والاحتساب محجوبة.';
+    document.body.prepend(readOnlyBanner);
+    document.body.style.paddingTop = '52px';
+  }
+
+  function hideReadOnlyBanner() {
+    if (readOnlyBanner) {
+      readOnlyBanner.remove();
+      readOnlyBanner = null;
+      document.body.style.paddingTop = '';
+    }
+  }
+
+  function lockEditingControls() {
+    if (!isCurrentlyReadOnly) return;
+
+    // 1. قفل جميع حقول الإدخال والكتابة
+    document.querySelectorAll('input, textarea, select').forEach((el) => {
+      // السماح فقط بحقول البحث في السجل إذا وجدت، وقفل كل ما عداها
+      const placeholder = (el.getAttribute('placeholder') || '').toLowerCase();
+      const id = (el.id || '').toLowerCase();
+      const isSearch = placeholder.includes('بحث') || id.includes('search') || id.includes('filter');
+      if (!isSearch && !el.disabled) {
+        el.disabled = true;
+        el.dataset.lockedBySession = 'true';
+        el.style.cursor = 'not-allowed';
+        el.style.opacity = '0.7';
+      }
+    });
+
+    // 2. قفل أزرار الحفظ والإضافة والحساب والحذف مع إبقاء التنقل والخروج متاحاً
+    const allowedKeywords = ['خروج', 'logout', 'سجل', 'تقرير', 'عرض', 'طباعة', 'تحديث', 'بحث', 'إغلاق', 'close', 'tab'];
+    document.querySelectorAll('button').forEach((btn) => {
+      const text = (btn.innerText || btn.textContent || '').trim().toLowerCase();
+      const id = (btn.id || '').toLowerCase();
+      const isAllowed = allowedKeywords.some((kw) => text.includes(kw) || id.includes(kw));
+      if (!isAllowed && !btn.disabled) {
+        btn.disabled = true;
+        btn.dataset.lockedBySession = 'true';
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.55';
+      }
+    });
+  }
+
+  function unlockEditingControls() {
+    document.querySelectorAll('[data-locked-by-session="true"]').forEach((el) => {
+      el.disabled = false;
+      delete el.dataset.lockedBySession;
+      el.style.cursor = '';
+      el.style.opacity = '';
+    });
+  }
+
+  async function checkSessionMode() {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const user = data && data.user;
+
+      if (!user) {
+        isCurrentlyReadOnly = false;
+        hideReadOnlyBanner();
+        unlockEditingControls();
+        return;
+      }
+
+      if (user.isReadOnly) {
+        isCurrentlyReadOnly = true;
+        showReadOnlyBanner();
+        lockEditingControls();
+      } else if (isCurrentlyReadOnly) {
+        isCurrentlyReadOnly = false;
+        hideReadOnlyBanner();
+        unlockEditingControls();
+      }
+    } catch (e) {
+      // تجاهل أخطاء الشبكة المؤقتة
+    }
+  }
+
+  // مراقبة أي عناصر جديدة تُضاف للصفحة ديناميكياً لقفلها فوراً
+  const observer = new MutationObserver(() => {
+    if (isCurrentlyReadOnly) lockEditingControls();
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    observer.observe(document.body, { childList: true, subtree: true });
+    checkSessionMode();
+  });
+
+  // فحص دوري ونبضة نشاط كل 25 ثانية
+  setInterval(checkSessionMode, 25000);
+})();
+</script>
 </body>
 </html>
