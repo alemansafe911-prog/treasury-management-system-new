@@ -7,7 +7,7 @@ import { jsonError, withAuth } from '@/lib/auth'
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,32}$/
 
 export async function GET() {
-  return withUser(
+  return withAuth(
     async () => {
       const rows = await db
         .select({
@@ -28,7 +28,7 @@ export async function GET() {
 
 /** Adds an employee, or renames an existing one. */
 export async function POST(request: Request) {
-  return withUser(
+  return withAuth(
     async () => {
       const body = await request.json().catch(() => null)
       const code = typeof body?.code === 'string' ? body.code.trim() : ''
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
 
 /** Resets an employee's password so they set a new one on next login. */
 export async function PATCH(request: Request) {
-  return withUser(
+  return withAuth(
     async (admin) => {
       const body = await request.json().catch(() => null)
       const code = typeof body?.code === 'string' ? body.code.trim() : ''
@@ -62,7 +62,7 @@ export async function PATCH(request: Request) {
 
 /** Removes the employee's login access. Their records stay in the database. */
 export async function DELETE(request: Request) {
-  return withUser(
+  return withAuth(
     async (admin) => {
       const body = await request.json().catch(() => null)
       const code = typeof body?.code === 'string' ? body.code.trim() : ''
