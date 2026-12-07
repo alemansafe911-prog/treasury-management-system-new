@@ -36,20 +36,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
+  const tempResponse = NextResponse.json({ success: true });
+    const { isReadOnly } = await createSession(tempResponse, user.id);
+
     const response = NextResponse.json({
       success: true,
+      isReadOnly,
       user: {
         id: user.id,
         code: user.empCode,
         empCode: user.empCode,
         name: user.name,
         isAdmin: Boolean(user.isAdmin),
+        isReadOnly,
       },
     });
 
-    await createSession(response, user.id);
+    // نقل كوكي الجلسة إلى الرد النهائي
+    const sessionCookie = tempResponse.cookies.get('treasury_session');
+    if (sessionCookie) {
+      response.cookies.set(sessionCookie);
+    }
+
     return response;
-  } catch (err) {
     console.error('[treasury] login error:', err);
     return NextResponse.json(
       { error: 'تعذر الاتصال بقاعدة البيانات' },
