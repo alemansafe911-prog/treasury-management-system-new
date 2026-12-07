@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { settings } from '@/lib/db/schema'
-import { jsonError, withUser } from '@/lib/auth'
-
+import { jsonError, withAuth } from '@/lib/auth'
 const ALLOWED_KEYS = ['system_version', 'update_notes'] as const
 
 export async function GET() {
