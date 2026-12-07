@@ -15,8 +15,8 @@ return withUser(async (user) => {
       .from(records)
       .where(eq(records.userId, user.id))
       .orderBy(desc(records.recordTimestamp), desc(records.id))
-    return NextResponse.json({ records: rows.map((r) => r.data) })
-  })
+return NextResponse.json({ records: rows.map((r) => r.data) })
+   }, { allowReadOnly: true })
 }
 
 /** Inserts new records or updates existing ones (matched by serial). */
