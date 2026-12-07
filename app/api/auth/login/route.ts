@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-  const tempResponse = NextResponse.json({ success: true });
+    const tempResponse = NextResponse.json({ success: true });
     const { isReadOnly } = await createSession(tempResponse, user.id);
 
     const response = NextResponse.json({
@@ -59,10 +59,10 @@ export async function POST(request: NextRequest) {
     }
 
     return response;
-    console.error('[treasury] login error:', err);
+  } catch (err) {
+    console.error('[Treasury] Login error:', err);
     return NextResponse.json(
       { error: 'تعذر الاتصال بقاعدة البيانات' },
       { status: 500 }
     );
-  }
-}
+    }
