@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
-import { getSessionUser, jsonError, touchPrimarySession } from '@/lib/auth'
+import { getSessionUser, jsonError } from '@/lib/auth'
 
 export async function GET() {
   try {
-    await touchPrimarySession()
     const user = await getSessionUser()
     if (!user) return NextResponse.json({ user: null })
 
