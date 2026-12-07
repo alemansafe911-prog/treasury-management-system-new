@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { records } from '@/lib/db/schema'
-import { jsonError, withUser } from '@/lib/auth'
+import { jsonError, withAuth } from '@/lib/auth'
 
 const MAX_BATCH = 500
 
