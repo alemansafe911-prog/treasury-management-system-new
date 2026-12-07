@@ -10,7 +10,8 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number)
 
 export const SESSION_COOKIE = 'treasury_session'
 const SESSION_DAYS = 30
-const LOCK_TIMEOUT_MS = 2 * 60 * 1000
+// مدة اعتبار الجلسة الأساسية نشطة (30 دقيقة طالما لم يسجل خروج)
+const LOCK_TIMEOUT_MS = 30 * 60 * 1000
 
 export type SessionUser = {
   id: number
@@ -23,7 +24,7 @@ export type SessionUser = {
 export async function hashPassword(password: string) {
   const salt = randomBytes(16)
   const hash = await scrypt(password, salt, 64)
-  return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`
+  return `${salt.toString('hex')}:${hash.toString('hex')}`
 }
 
 export async function verifyPassword(password: string, stored: string) {
@@ -50,8 +51,10 @@ export async function createSession(response: NextResponse, userId: number) {
   const now = new Date()
   const activeThreshold = new Date(now.getTime() - LOCK_TIMEOUT_MS)
 
+  // حذف الجلسات المنتهية صلاحيتها فقط
   await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)))
 
+  // البحث عن أي جلسة أساسية نشطة حالياً لهذا المستخدم
   const activePrimary = await db
     .select({ tokenHash: sessions.tokenHash })
     .from(sessions)
@@ -65,6 +68,7 @@ export async function createSession(response: NextResponse, userId: number) {
     )
     .limit(1)
 
+  // إذا وجدت جلسة نشطة، تكون الجلسة الجديدة للقراءة فقط
   const isReadOnly = activePrimary.length > 0
 
   const token = randomBytes(32).toString('base64url')
@@ -90,7 +94,7 @@ export async function destroySession(response: NextResponse) {
   response.cookies.set(SESSION_COOKIE, '', cookieOptions(0))
 }
 
-export async function touchCurrentSession() {
+export async function touchPrimarySession() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value
   if (!token) return
   const tokenHash = hashToken(token)
@@ -136,23 +140,25 @@ export function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status })
 }
 
-type HandlerFn = (user: SessionUser, req?: NextRequest) => Promise<NextResponse>
+type AuthedHandler = (user: SessionUser, req: NextRequest) => Promise<NextResponse>
 
-export async function withAuth(
-  handler: HandlerFn,
+export function withAuth(
+  handler: AuthedHandler,
   opts: { admin?: boolean; allowReadOnly?: boolean } = {},
 ) {
-  try {
-    const user = await getSessionUser()
-    if (!user) return jsonError('انتهت جلسة العمل، يرجى تسجيل الدخول', 401)
-    if (opts.admin && !user.isAdmin) return jsonError('هذه العملية متاحة للمدير فقط', 403)
-    if (user.isReadOnly && !opts.allowReadOnly) {
-      return jsonError('هذا الحساب مفتوح حالياً من جهاز آخر (وضع العرض فقط لا يسمح بالتعديل)', 403)
+  return async (req: NextRequest) => {
+    try {
+      const user = await getSessionUser()
+      if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
+      if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
+      if (user.isReadOnly && !opts.allowReadOnly) {
+        return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالحفظ أو التعديل', 403)
+      }
+      return await handler(user, req)
+    } catch (err) {
+      console.error('[treasury] API error:', err)
+      return jsonError('تعذر تنفيذ العملية على قاعدة البيانات', 500)
     }
-    return await handler(user)
-  } catch (err) {
-    console.error('[treasury] API error:', err)
-    return jsonError('حدث خطأ أثناء تنفيذ العملية على الخادم', 500)
   }
 }
 
