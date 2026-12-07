@@ -2,27 +2,25 @@ import { NextResponse } from 'next/server'
 import { and, eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { userState } from '@/lib/db/schema'
-import { jsonError, withUser } from '@/lib/auth'
+import { jsonError, withAuth } from '@/lib/auth'
 
 const KEY_PATTERN = /^[A-Za-z0-9_.-]{1,100}$/
 const MAX_VALUE_BYTES = 2_000_000
 
 export async function GET() {
-  return withUser(async (user) => {
+   return withAuth(async (user) => {
     const rows = await db
       .select({ key: userState.key, value: userState.value })
       .from(userState)
       .where(eq(userState.userId, user.id))
     const state: Record<string, string | null> = {}
     for (const row of rows) state[row.key] = row.value
-return NextResponse.json({ state })
-   }, { allowReadOnly: true })
-  })
+    return NextResponse.json({ state })
+  }, { allowReadOnly: true })
 }
-
 /** Body: { items: { [key]: string | null } } — null deletes the key. */
 export async function PUT(request: Request) {
-  return withUser(async (user) => {
+    return withAuth(async (user) => {
     const body = await request.json().catch(() => null)
     const items = body?.items
     if (!items || typeof items !== 'object' || Array.isArray(items)) {
