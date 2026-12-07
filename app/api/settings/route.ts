@@ -6,7 +6,7 @@ import { jsonError, withAuth } from '@/lib/auth'
 const ALLOWED_KEYS = ['system_version', 'update_notes'] as const
 
 export async function GET() {
-  return withUser(async () => {
+  return withAuth(async () => {
     const rows = await db.select({ key: settings.key, value: settings.value }).from(settings)
     const result: Record<string, string | null> = {}
     for (const row of rows) result[row.key] = row.value
@@ -15,7 +15,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  return withUser(
+  return withAuth(
     async () => {
       const body = await request.json().catch(() => null)
       const updates = ALLOWED_KEYS.filter((k) => typeof body?.[k] === 'string' && body[k].trim())
