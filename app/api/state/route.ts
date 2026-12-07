@@ -15,7 +15,8 @@ export async function GET() {
       .where(eq(userState.userId, user.id))
     const state: Record<string, string | null> = {}
     for (const row of rows) state[row.key] = row.value
-    return NextResponse.json({ state })
+return NextResponse.json({ state })
+   }, { allowReadOnly: true })
   })
 }
 
