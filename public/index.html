@@ -5849,6 +5849,309 @@ setInterval(checkSessionMode, 5000);
     }
   });
 })();
+<!-- =====================================================================
+     نظام الحماية ووضع العرض فقط (Read-Only Mode Enforcement)
+     يُوضع هذا الكود مرة واحدة فقط قبل </body> مباشرة في public/index.html
+     ===================================================================== -->
+<script>
+(function () {
+  if (window.__TREASURY_READONLY_INITIALIZED__) return;
+  window.__TREASURY_READONLY_INITIALIZED__ = true;
+
+  let readOnlyBanner = null;
+  let isCurrentlyReadOnly = sessionStorage.getItem('treasury_is_readonly') === 'true';
+
+  // 1. إظهار البانر التحذيري أعلى الشاشة
+  function showReadOnlyBanner() {
+    let existing = document.getElementById('readonly-warning-banner');
+    if (existing) {
+      readOnlyBanner = existing;
+      return;
+    }
+
+    readOnlyBanner = document.createElement('div');
+    readOnlyBanner.id = 'readonly-warning-banner';
+    readOnlyBanner.style.cssText = [
+      'position: fixed',
+      'top: 0',
+      'left: 0',
+      'right: 0',
+      'z-index: 2147483647',
+      'background: linear-gradient(90deg, #b91c1c, #dc2626)',
+      'color: #ffffff',
+      'text-align: center',
+      'padding: 10px 16px',
+      'font-size: 14px',
+      'font-weight: bold',
+      'box-shadow: 0 4px 12px rgba(0,0,0,0.35)',
+      'direction: rtl',
+      'font-family: inherit',
+      'pointer-events: auto'
+    ].join(';');
+
+    readOnlyBanner.innerHTML =
+      '⚠️ تنبيه: هذا الحساب مفتوح ونشط حالياً من جهاز آخر — تم تفعيل <u>وضع العرض فقط</u> (جميع عمليات الإضافة والتعديل والحذف متوقفة)';
+
+    document.body.prepend(readOnlyBanner);
+    document.body.style.paddingTop = (readOnlyBanner.offsetHeight || 44) + 'px';
+  }
+
+  function hideReadOnlyBanner() {
+    const existing = document.getElementById('readonly-warning-banner');
+    if (existing) existing.remove();
+    readOnlyBanner = null;
+    document.body.style.paddingTop = '';
+  }
+
+  // 2. تحديد العناصر المسموح بها (البحث، الطباعة، التنقل، تسجيل الخروج، شاشة الدخول)
+  function isAllowedReadOnlyElement(el) {
+    if (!el) return false;
+
+    if (el.closest('#loginScreen, #login-screen, .login-container, form[action*="login"]')) {
+      return true;
+    }
+
+    const tag = (el.tagName || '').toLowerCase();
+    const text = (el.innerText || el.textContent || el.value || '').trim().toLowerCase();
+    const id = (el.id || '').toLowerCase();
+    const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+    const placeholder = (el.getAttribute('placeholder') || '').toLowerCase();
+    const ariaLabel = (el.getAttribute('aria-label') || '').toLowerCase();
+    const combined = `${text} ${id} ${cls} ${placeholder} ${ariaLabel}`;
+
+    const forbiddenKeywords = [
+      'حفظ', 'save', 'تعديل', 'edit', 'حذف', 'delete', 'remove',
+      'إضافة', 'اضافة', 'add', 'جديد', 'new', 'تأكيد', 'confirm',
+      'ترحيل', 'اعتماد', 'إغلاق اليومية', 'اقفال', 'تصفير', 'مسح',
+      'استيراد', 'import', 'تحديث', 'update', 'submit'
+    ];
+    if (tag === 'button' || el.getAttribute('role') === 'button' || el.hasAttribute('onclick')) {
+      if (forbiddenKeywords.some(k => combined.includes(k))) {
+        return false;
+      }
+    }
+
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+      return (
+        placeholder.includes('بحث') ||
+        placeholder.includes('search') ||
+        placeholder.includes('فلتر') ||
+        id.includes('search') ||
+        id.includes('filter') ||
+        cls.includes('search') ||
+        cls.includes('filter') ||
+        el.dataset.readonlyAllowed === 'true'
+      );
+    }
+
+    const allowedKeywords = [
+      'خروج', 'logout', 'signout', 'sign-out',
+      'طباعة', 'print',
+      'بحث', 'search', 'فلتر', 'filter',
+      'السجلات', 'التقارير', 'الرئيسية', 'عرض', 'معاينة',
+      'tab', 'nav', 'sidebar', 'menu', 'modal-close', 'close-modal'
+    ];
+
+    return allowedKeywords.some(kw => combined.includes(kw)) || el.dataset.readonlyAllowed === 'true';
+  }
+
+  // 3. قفل جميع عناصر الإدخال والأزرار
+  function lockEditingControls() {
+    if (!isCurrentlyReadOnly) return;
+
+    showReadOnlyBanner();
+
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      if (!isAllowedReadOnlyElement(el)) {
+        if (!el.disabled) el.disabled = true;
+        el.readOnly = true;
+        el.dataset.lockedBySession = 'true';
+        el.style.cursor = 'not-allowed';
+        el.style.opacity = '0.7';
+      }
+    });
+
+    document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      el.setAttribute('contenteditable', 'false');
+      el.dataset.lockedContentEditable = 'true';
+      el.style.cursor = 'not-allowed';
+      el.style.opacity = '0.7';
+    });
+
+    document.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"], [onclick]').forEach(btn => {
+      if (!isAllowedReadOnlyElement(btn)) {
+        if ('disabled' in btn && !btn.disabled) {
+          btn.disabled = true;
+        }
+        btn.dataset.lockedBySession = 'true';
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.55';
+        btn.style.pointerEvents = 'none';
+      }
+    });
+  }
+
+  function unlockEditingControls() {
+    document.querySelectorAll('[data-locked-by-session="true"]').forEach(el => {
+      if ('disabled' in el) el.disabled = false;
+      if ('readOnly' in el) el.readOnly = false;
+      delete el.dataset.lockedBySession;
+      el.style.cursor = '';
+      el.style.opacity = '';
+      el.style.pointerEvents = '';
+    });
+
+    document.querySelectorAll('[data-locked-content-editable="true"]').forEach(el => {
+      el.setAttribute('contenteditable', 'true');
+      delete el.dataset.lockedContentEditable;
+      el.style.cursor = '';
+      el.style.opacity = '';
+    });
+  }
+
+  // 4. منع النقر أو الكتابة أو إرسال النماذج في وضع العرض فقط
+  ['click', 'dblclick', 'submit', 'input', 'change', 'keydown', 'paste', 'drop'].forEach(eventType => {
+    window.addEventListener(eventType, function (e) {
+      if (!isCurrentlyReadOnly) return;
+
+      const target = e.target;
+
+      if (eventType === 'keydown') {
+        const allowedKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Escape', 'PageUp', 'PageDown', 'Home', 'End'];
+        if (allowedKeys.includes(e.key)) return;
+        if ((e.ctrlKey || e.metaKey) && ['p', 'f', 'c'].includes(e.key.toLowerCase())) return;
+      }
+
+      const interactiveTarget = target && target.closest ? target.closest('button, a, input, select, textarea, [role="button"], [onclick]') : target;
+      if (isAllowedReadOnlyElement(interactiveTarget || target)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }, true);
+  });
+
+  function applyReadOnlyState(readOnly) {
+    if (readOnly) {
+      isCurrentlyReadOnly = true;
+      sessionStorage.setItem('treasury_is_readonly', 'true');
+      showReadOnlyBanner();
+      lockEditingControls();
+      setTimeout(lockEditingControls, 150);
+      setTimeout(lockEditingControls, 600);
+    } else {
+      isCurrentlyReadOnly = false;
+      sessionStorage.removeItem('treasury_is_readonly');
+      hideReadOnlyBanner();
+      unlockEditingControls();
+    }
+  }
+
+  // 5. فحص حالة الجلسة من الخادم بدون كاش
+  async function checkSessionMode() {
+    try {
+      const res = await fetch('/api/auth/me?_t=' + Date.now(), {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        }
+      });
+
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const user = data && (data.user || data);
+
+      // إذا رجع السيرفر user: null لا نلغي القفل المخزن في sessionStorage إلا عند تسجيل الخروج الصريح
+      if (!user || (!user.id && !user.empCode && !user.code)) {
+        if (isCurrentlyReadOnly) {
+          showReadOnlyBanner();
+          lockEditingControls();
+        }
+        return;
+      }
+
+      const readOnlyFlag = Boolean(data.isReadOnly || user.isReadOnly);
+      applyReadOnlyState(readOnlyFlag);
+    } catch (err) {}
+  }
+
+  // 6. اعتراض طلبات تسجيل الدخول والخروج وحظر أي تعديل في وضع العرض فقط
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (...args) {
+    const reqInfo = args[0];
+    const reqInit = args[1] || {};
+    const url = typeof reqInfo === 'string' ? reqInfo : (reqInfo && reqInfo.url) || '';
+    const method = ((reqInit.method || (reqInfo && reqInfo.method) || 'GET') + '').toUpperCase();
+
+    const isAuthEndpoint = url.includes('/api/auth/login') || url.includes('/api/auth/logout') || url.includes('/api/auth/me');
+
+    if (url.includes('/api/auth/logout')) {
+      applyReadOnlyState(false);
+    }
+
+    if (isCurrentlyReadOnly && method !== 'GET' && method !== 'HEAD' && !isAuthEndpoint) {
+      showReadOnlyBanner();
+      return new Response(
+        JSON.stringify({
+          error: 'الحساب مفتوح حالياً من جهاز آخر - وضع العرض فقط لا يسمح بالتعديل'
+        }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    const response = await origFetch(...args);
+
+    if (url.includes('/api/auth/login') || url.includes('/api/auth/me')) {
+      response.clone().json().then(data => {
+        if (data && (data.isReadOnly || (data.user && data.user.isReadOnly))) {
+          applyReadOnlyState(true);
+        } else if (url.includes('/api/auth/login') && data && data.success) {
+          applyReadOnlyState(Boolean(data.isReadOnly));
+        }
+      }).catch(() => {});
+    }
+
+    return response;
+  };
+
+  // 7. مراقبة أي عناصر تُضاف للصفحة ديناميكياً
+  const observer = new MutationObserver(() => {
+    if (isCurrentlyReadOnly) {
+      lockEditingControls();
+    }
+  });
+
+  function initReadOnlyGuard() {
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    if (isCurrentlyReadOnly) {
+      showReadOnlyBanner();
+      lockEditingControls();
+    }
+    checkSessionMode();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReadOnlyGuard);
+  } else {
+    initReadOnlyGuard();
+  }
+
+  setInterval(checkSessionMode, 4000);
+  window.addEventListener('focus', checkSessionMode);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkSessionMode();
+    }
+  });
+})();
 </script>
 </body>
 </html>
