@@ -140,54 +140,23 @@ export function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status })
 }
 
-type AuthedHandler = (user: SessionUser, req: NextRequest, context?: any) => Promise<NextResponse | Response>
+type AuthedHandler = (user: SessionUser) => Promise<NextResponse | Response>
 
-export function withAuth(
-  reqOrHandler: NextRequest | AuthedHandler,
-  handlerOrOpts?: AuthedHandler | { admin?: boolean; allowReadOnly?: boolean },
-  maybeOpts?: { admin?: boolean; allowReadOnly?: boolean },
-): any {
-  // الحالة 1: إذا تم استدعاء withAuth(req, handler, opts) مباشرة داخل GET/POST
-  if (reqOrHandler instanceof Request || (typeof reqOrHandler === 'object' && reqOrHandler !== null && 'headers' in reqOrHandler)) {
-    const req = reqOrHandler as NextRequest
-    const handler = handlerOrOpts as AuthedHandler
-    const opts = maybeOpts || {}
-    return (async () => {
-      try {
-        const user = await getSessionUser()
-        if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
-        if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
-        // السماح بعرض البيانات (GET) دائماً، ومنع الحفظ والتعديل (POST/PUT/DELETE) في وضع القراءة فقط
-        const isReadRequest = req.method === 'GET' || opts.allowReadOnly
-        if (user.isReadOnly && !isReadRequest) {
-          return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالحفظ أو التعديل', 403)
-        }
-        return await handler(user, req)
-      } catch (err) {
-        console.error('[treasury] API error:', err)
-        return jsonError('تعذر تنفيذ العملية على قاعدة البيانات', 500)
-      }
-    })()
-  }
-
-  // الحالة 2: إذا تم استخدام export const GET = withAuth(handler, opts)
-  const handler = reqOrHandler as AuthedHandler
-  const opts = (handlerOrOpts as { admin?: boolean; allowReadOnly?: boolean }) || {}
-  return async (req: NextRequest, context?: any) => {
-    try {
-      const user = await getSessionUser()
-      if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
-      if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
-      // السماح بعرض البيانات (GET) دائماً، ومنع الحفظ والتعديل (POST/PUT/DELETE) في وضع القراءة فقط
-      const isReadRequest = req.method === 'GET' || opts.allowReadOnly
-      if (user.isReadOnly && !isReadRequest) {
-        return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالحفظ أو التعديل', 403)
-      }
-      return await handler(user, req, context)
-    } catch (err) {
-      console.error('[treasury] API error:', err)
-      return jsonError('تعذر تنفيذ العملية على قاعدة البيانات', 500)
+export async function withAuth(
+  handler: AuthedHandler,
+  opts: { admin?: boolean; allowReadOnly?: boolean } = {},
+) {
+  try {
+    const user = await getSessionUser()
+    if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401)
+    if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403)
+    if (user.isReadOnly && !opts.allowReadOnly) {
+      return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالتعديل', 403)
     }
+    return await handler(user)
+  } catch (err) {
+    console.error('[treasury] API error:', err)
+    return jsonError('تعذر تنفيذ العملية على قاعدة البيانات', 500)
   }
 }
 
