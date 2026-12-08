@@ -30,7 +30,8 @@ const SCHEMA_STATEMENTS = [
     user_id INTEGER NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )`,
+  )`,`ALTER TABLE treasury_sessions ADD COLUMN IF NOT EXISTS is_read_only BOOLEAN NOT NULL DEFAULT FALSE`,
+  `ALTER TABLE treasury_sessions ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
   `CREATE TABLE IF NOT EXISTS treasury_records (
     id BIGSERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL,
