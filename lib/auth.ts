@@ -1,8 +1,8 @@
-import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, scrypt as scryptCb } from 'node:crypto';
 import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
-import { NextRequest, NextResponse } from 'next/server';
-import { and, eq, gt, lt, ne } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
+import { and, eq, lt, ne } from 'drizzle-orm';
 import { db, ensureSchema } from './db';
 import { sessions, users } from './db/schema';
 
@@ -10,8 +10,8 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number)
 
 export const SESSION_COOKIE = 'treasury_session';
 const SESSION_DAYS = 30;
-// مدة اعتبار الجلسة الأساسية نشطة فعلياً (10 دقائق من آخر تفاعل)
-const LOCK_TIMEOUT_MS = 10 * 60 * 1000;
+// مدة اعتبار الجلسة الأساسية نشطة فعلياً (60 دقيقة من آخر تفاعل)
+const LOCK_TIMEOUT_MS = 60 * 60 * 1000;
 
 export type SessionUser = {
   id: number;
@@ -32,7 +32,7 @@ export async function verifyPassword(password: string, stored: string) {
 }
 
 function hashToken(token: string) {
-  return randomBytes(0) && require('node:crypto').createHash('sha256').update(token).digest('hex');
+  return createHash('sha256').update(token).digest('hex');
 }
 
 function cookieOptions(maxAge: number) {
@@ -46,12 +46,10 @@ function cookieOptions(maxAge: number) {
   };
 }
 
-// تحويل أي قيمة تاريخ من قاعدة البيانات (Date أو رقم ثواني/ملي ثانية أو نص) إلى ملي ثانية للمقارنة الدقيقة
 function toTimestampMs(val: unknown): number {
   if (!val) return 0;
   if (val instanceof Date) return val.getTime();
   if (typeof val === 'number') {
-    // إذا كان الرقم بالثواني (10 أرقام) نحوله لملي ثانية
     return val < 1e12 ? val * 1000 : val;
   }
   const parsed = Date.parse(String(val));
@@ -64,10 +62,10 @@ export async function createSession(response: NextResponse, userId: number) {
   const nowMs = now.getTime();
   const activeThresholdMs = nowMs - LOCK_TIMEOUT_MS;
 
-  // 1. تنظيف الجلسات المنتهية الصلاحية لهذا المستخدم
+  // 1. حذف الجلسات المنتهية فقط
   await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)));
 
-  // 2. إذا كان هذا المتصفح يحمل كوكي جلسة قديمة لنفس المستخدم، نحذفها أولاً حتى لا تُحسب كجلسة ثانية لنفس المتصفح
+  // 2. إذا كان نفس المتصفح يحمل كوكي قديمة، نحذفها حتى لا يحجب نفسه
   try {
     const existingToken = (await cookies()).get(SESSION_COOKIE)?.value;
     if (existingToken) {
@@ -75,23 +73,25 @@ export async function createSession(response: NextResponse, userId: number) {
     }
   } catch {}
 
-  // 3. جلب كل الجلسات الأساسية (isReadOnly = false) لهذا المستخدم وفحص نشاطها بدقة في الذاكرة لتجنب اختلافات صيغة التاريخ في SQL
-  const userPrimarySessions = await db
+  // 3. فحص هل يوجد أي جهاز آخر فاتح هذا الحساب حالياً
+  const allUserSessions = await db
     .select({
       tokenHash: sessions.tokenHash,
+      isReadOnly: sessions.isReadOnly,
       lastActiveAt: sessions.lastActiveAt,
       expiresAt: sessions.expiresAt,
     })
     .from(sessions)
-    .where(and(eq(sessions.userId, userId), eq(sessions.isReadOnly, false)));
+    .where(eq(sessions.userId, userId));
 
-  const hasActivePrimary = userPrimarySessions.some((s) => {
-    const lastActiveMs = toTimestampMs(s.lastActiveAt);
+  const hasActivePrimary = allUserSessions.some((s) => {
+    if (s.isReadOnly) return false;
     const expiresMs = toTimestampMs(s.expiresAt);
-    return expiresMs > nowMs && lastActiveMs > activeThresholdMs;
+    const lastActiveMs = toTimestampMs(s.lastActiveAt);
+    return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
   });
 
-  // إذا وجدت جلسة أساسية نشطة على جهاز آخر، تصبح هذه الجلسة الجديدة "للقراءة فقط"
+  // إذا كان الحساب مفتوحاً في جهاز آخر، الجلسة الجديدة تصبح للقراءة فقط إجبارياً
   const isReadOnly = hasActivePrimary;
 
   const token = randomBytes(32).toString('base64url');
@@ -152,7 +152,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   if (!row) return null;
 
-  // التحقق من انتهاء صلاحية الجلسة
   if (toTimestampMs(row.expiresAt) <= nowMs) {
     await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
     return null;
@@ -160,7 +159,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   let effectiveReadOnly = Boolean(row.isReadOnly);
 
-  // تحقق إضافي: إذا كانت هذه الجلسة مسجلة كـ false، نتأكد أنه لا توجد جلسة أساسية أخرى أقدم ونشطة لنفس المستخدم
   if (!effectiveReadOnly) {
     const activeThresholdMs = nowMs - LOCK_TIMEOUT_MS;
     const otherPrimaries = await db
@@ -178,9 +176,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         )
       );
 
-    const anotherIsActive = otherPrimaries.some(
-      (s) => toTimestampMs(s.expiresAt) > nowMs && toTimestampMs(s.lastActiveAt) > activeThresholdMs
-    );
+    const anotherIsActive = otherPrimaries.some((s) => {
+      const expiresMs = toTimestampMs(s.expiresAt);
+      const lastActiveMs = toTimestampMs(s.lastActiveAt);
+      return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
+    });
 
     if (anotherIsActive) {
       effectiveReadOnly = true;
@@ -189,7 +189,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         .set({ isReadOnly: true })
         .where(eq(sessions.tokenHash, tokenHash));
     } else {
-      // تحديث وقت النشاط للجلسة الأساسية الوحيدة النشطة
       await db
         .update(sessions)
         .set({ lastActiveAt: now })
