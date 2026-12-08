@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
-import { createSession } from '@/lib/auth';
+import { createSession, SESSION_COOKIE } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,18 +52,23 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // نقل كوكي الجلسة إلى الرد النهائي
-    const sessionCookie = tempResponse.cookies.get('treasury_session');
-    if (sessionCookie) {
-      response.cookies.set(sessionCookie);
+    const sessionCookie = tempResponse.cookies.get(SESSION_COOKIE);
+    if (sessionCookie?.value) {
+      response.cookies.set(SESSION_COOKIE, sessionCookie.value, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 30 * 24 * 60 * 60,
+      });
     }
 
     return response;
   } catch (err) {
-    console.error('[Treasury] Login error:', err);
+    console.error('[Treasury] login error:', err);
     return NextResponse.json(
       { error: 'تعذر الاتصال بقاعدة البيانات' },
       { status: 500 }
     );
-    }
   }
+}
