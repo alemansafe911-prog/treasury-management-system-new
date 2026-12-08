@@ -40,7 +40,7 @@ function cookieOptions(maxAge: number) {
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: 'lax' as const, isProd ? ('none' as const) : ('lax' as const),
+    sameSite: 'lax' as const,
     path: '/',
     maxAge,
   };
