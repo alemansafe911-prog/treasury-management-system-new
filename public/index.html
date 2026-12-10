@@ -6153,5 +6153,376 @@ setInterval(checkSessionMode, 5000);
   });
 })();
 </script>
+(function () {
+  if (window.__TREASURY_OPTIONAL_PASSWORD_INIT__) return;
+  window.__TREASURY_OPTIONAL_PASSWORD_INIT__ = true;
+
+  let currentUserHasPassword = false;
+
+  function injectLoginPasswordField() {
+    if (document.getElementById('optional-login-password-wrap')) return;
+
+    const candidates = Array.from(document.querySelectorAll('input[type="text"], input[type="tel"], input[type="number"], input:not([type])'));
+    const codeInput = candidates.find(inp => {
+      if (inp.closest('#app-container') && !inp.closest('[id*="login"], [id*="auth"], [class*="modal"]')) return false;
+      const hint = ((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.placeholder || '')).toLowerCase();
+      return hint.includes('code') || hint.includes('emp') || hint.includes('كود') || hint.includes('الوظيفي');
+    });
+
+    if (!codeInput) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'optional-login-password-wrap';
+    wrapper.className = 'mt-3 text-right w-full';
+
+    const label = document.createElement('label');
+    label.setAttribute('for', 'optional-login-password');
+    label.className = 'block text-xs font-bold text-slate-600 mb-1';
+    label.textContent = 'كلمة المرور (اختياري - لمن أنشأ باسورد لحسابه فقط)';
+
+    const inputRow = document.createElement('div');
+    inputRow.className = 'relative flex items-center';
+
+    const pwInput = document.createElement('input');
+    pwInput.type = 'password';
+    pwInput.id = 'optional-login-password';
+    pwInput.setAttribute('data-readonly-allowed', 'true');
+    pwInput.setAttribute('autocomplete', 'current-password');
+    pwInput.placeholder = 'اتركه فارغاً إذا لم تنشئ كلمة مرور';
+    pwInput.className = 'w-full px-3 py-2.5 pl-12 rounded-xl border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-center font-bold text-slate-800 bg-slate-50 focus:bg-white transition-all';
+
+    const eyeBtn = document.createElement('button');
+    eyeBtn.type = 'button';
+    eyeBtn.id = 'toggle-login-pw-eye';
+    eyeBtn.setAttribute('data-readonly-allowed', 'true');
+    eyeBtn.tabIndex = -1;
+    eyeBtn.textContent = 'إظهار';
+    eyeBtn.className = 'absolute left-3 text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer';
+
+    inputRow.appendChild(pwInput);
+    inputRow.appendChild(eyeBtn);
+    wrapper.appendChild(label);
+    wrapper.appendChild(inputRow);
+
+    const parentTarget = codeInput.parentElement;
+    if (parentTarget) {
+      parentTarget.insertAdjacentElement('afterend', wrapper);
+    }
+
+    eyeBtn.addEventListener('click', function () {
+      const isPw = pwInput.type === 'password';
+      pwInput.type = isPw ? 'text' : 'password';
+      eyeBtn.textContent = isPw ? 'إخفاء' : 'إظهار';
+    });
+
+    pwInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const modalScope = codeInput.closest('form, [id*="modal"], [class*="modal"], div');
+        const submitBtn = modalScope && Array.from(modalScope.querySelectorAll('button')).find(btn =>
+          btn.type === 'submit' || (btn.textContent && (btn.textContent.includes('دخول') || btn.textContent.includes('تأكيد')))
+        );
+        if (submitBtn) submitBtn.click();
+      }
+    });
+  }
+
+  const baseFetch = window.fetch.bind(window);
+  window.fetch = async function (...args) {
+    const reqInfo = args[0];
+    const reqInit = args[1] || {};
+    const url = typeof reqInfo === 'string' ? reqInfo : (reqInfo && reqInfo.url) || '';
+
+    if (url.includes('/api/auth/login') && reqInit.body && typeof reqInit.body === 'string') {
+      try {
+        const payload = JSON.parse(reqInit.body);
+        const pwInput = document.getElementById('optional-login-password');
+        if (pwInput && pwInput.value) {
+          payload.password = pwInput.value;
+          args[1] = Object.assign({}, reqInit, { body: JSON.stringify(payload) });
+        }
+      } catch {}
+    }
+
+    const res = await baseFetch(...args);
+
+    if (url.includes('/api/auth/login') || url.includes('/api/auth/me')) {
+      res.clone().json().then(data => {
+        const userObj = data && (data.user || data);
+        if (userObj && typeof userObj.hasPassword === 'boolean') {
+          currentUserHasPassword = userObj.hasPassword;
+          updatePasswordButtonBadge();
+        }
+        if (data && data.requiresPassword) {
+          injectLoginPasswordField();
+          const pwInput = document.getElementById('optional-login-password');
+          if (pwInput) {
+            pwInput.classList.add('border-amber-500', 'bg-amber-50');
+            pwInput.focus();
+          }
+        }
+        if (url.includes('/api/auth/login') && data && data.success) {
+          const pwInput = document.getElementById('optional-login-password');
+          if (pwInput) pwInput.value = '';
+        }
+      }).catch(() => {});
+    }
+
+    return res;
+  };
+
+  function injectPasswordModalAndButton() {
+    const statusContainer = document.getElementById('cloud-status-container');
+    if (statusContainer && !document.getElementById('btn-manage-password')) {
+      const logoutBtn = statusContainer.querySelector('button[onclick*="logoutSystem"]');
+      const pwBtn = document.createElement('button');
+      pwBtn.id = 'btn-manage-password';
+      pwBtn.type = 'button';
+      pwBtn.onclick = openPasswordModal;
+      pwBtn.className = 'bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg text-emerald-300 hover:text-white flex items-center gap-1.5 transition-all font-bold text-xs';
+      pwBtn.title = 'إنشاء أو تغيير كلمة مرور لحسابك الشخصي';
+
+      const btnSpan = document.createElement('span');
+      btnSpan.id = 'btn-manage-password-text';
+      btnSpan.textContent = 'إنشاء باسورد';
+      pwBtn.appendChild(btnSpan);
+
+      if (logoutBtn) {
+        statusContainer.insertBefore(pwBtn, logoutBtn);
+      } else {
+        statusContainer.appendChild(pwBtn);
+      }
+      updatePasswordButtonBadge();
+    }
+
+    if (!document.getElementById('user-password-modal')) {
+      const modal = document.createElement('div');
+      modal.id = 'user-password-modal';
+      modal.className = 'fixed inset-0 bg-slate-900/80 z-[110] hidden items-center justify-center p-4 backdrop-blur-sm';
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md text-right space-y-4 border border-slate-200';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between border-b border-slate-200 pb-3';
+      const title = document.createElement('h3');
+      title.id = 'pw-modal-title';
+      title.className = 'text-lg font-extrabold text-slate-800';
+      title.textContent = 'حماية الحساب بكلمة مرور';
+      const closeX = document.createElement('button');
+      closeX.type = 'button';
+      closeX.setAttribute('data-readonly-allowed', 'true');
+      closeX.className = 'text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer';
+      closeX.textContent = '✕';
+      closeX.onclick = closePasswordModal;
+      header.appendChild(title);
+      header.appendChild(closeX);
+
+      const desc = document.createElement('p');
+      desc.className = 'text-xs text-slate-600 leading-relaxed bg-blue-50 border border-blue-200 rounded-lg p-2.5';
+      desc.textContent = 'إنشاء كلمة مرور أمر اختياري تماماً لضمان خصوصيتك. في حال تعيين كلمة مرور، سيُطلب إدخالها بجانب الكود الوظيفي عند تسجيل الدخول.';
+
+      const curGroup = document.createElement('div');
+      curGroup.id = 'pw-current-group';
+      curGroup.className = 'hidden space-y-1';
+      const curLabel = document.createElement('label');
+      curLabel.className = 'block text-xs font-bold text-slate-700';
+      curLabel.textContent = 'كلمة المرور الحالية:';
+      const curInput = document.createElement('input');
+      curInput.type = 'password';
+      curInput.id = 'pw-current-input';
+      curInput.placeholder = 'أدخل كلمة المرور الحالية';
+      curInput.className = 'w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none text-center font-bold';
+      curGroup.appendChild(curLabel);
+      curGroup.appendChild(curInput);
+
+      const newGroup = document.createElement('div');
+      newGroup.className = 'space-y-1';
+      const newLabel = document.createElement('label');
+      newLabel.className = 'block text-xs font-bold text-slate-700';
+      newLabel.textContent = 'كلمة المرور الجديدة (4 أحرف أو أرقام على الأقل):';
+      const newInput = document.createElement('input');
+      newInput.type = 'password';
+      newInput.id = 'pw-new-input';
+      newInput.placeholder = 'أدخل كلمة المرور الجديدة';
+      newInput.className = 'w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none text-center font-bold';
+      newGroup.appendChild(newLabel);
+      newGroup.appendChild(newInput);
+
+      const confGroup = document.createElement('div');
+      confGroup.className = 'space-y-1';
+      const confLabel = document.createElement('label');
+      confLabel.className = 'block text-xs font-bold text-slate-700';
+      confLabel.textContent = 'تأكيد كلمة المرور الجديدة:';
+      const confInput = document.createElement('input');
+      confInput.type = 'password';
+      confInput.id = 'pw-confirm-input';
+      confInput.placeholder = 'أعد كتابة كلمة المرور الجديدة';
+      confInput.className = 'w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-500 focus:outline-none text-center font-bold';
+      confGroup.appendChild(confLabel);
+      confGroup.appendChild(confInput);
+
+      const feedback = document.createElement('div');
+      feedback.id = 'pw-modal-feedback';
+      feedback.className = 'hidden text-xs font-bold p-2.5 rounded-lg text-center';
+
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap gap-2 pt-2';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.id = 'pw-save-btn';
+      saveBtn.className = 'flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-4 rounded-xl font-bold text-sm transition-colors cursor-pointer';
+      saveBtn.textContent = 'حفظ كلمة المرور';
+      saveBtn.onclick = function () { submitUserPasswordChange(false); };
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.id = 'pw-remove-btn';
+      removeBtn.className = 'hidden bg-red-100 hover:bg-red-200 text-red-700 py-2.5 px-3 rounded-xl font-bold text-xs transition-colors cursor-pointer';
+      removeBtn.textContent = 'إلغاء الباسورد';
+      removeBtn.onclick = function () { submitUserPasswordChange(true); };
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.setAttribute('data-readonly-allowed', 'true');
+      cancelBtn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 px-4 rounded-xl font-bold text-sm transition-colors cursor-pointer';
+      cancelBtn.textContent = 'إغلاق';
+      cancelBtn.onclick = closePasswordModal;
+
+      actions.appendChild(saveBtn);
+      actions.appendChild(removeBtn);
+      actions.appendChild(cancelBtn);
+
+      card.appendChild(header);
+      card.appendChild(desc);
+      card.appendChild(curGroup);
+      card.appendChild(newGroup);
+      card.appendChild(confGroup);
+      card.appendChild(feedback);
+      card.appendChild(actions);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+    }
+  }
+
+  function updatePasswordButtonBadge() {
+    const label = document.getElementById('btn-manage-password-text');
+    if (label) {
+      label.textContent = currentUserHasPassword ? 'الباسورد (مفعّل)' : 'إنشاء باسورد';
+    }
+  }
+
+  window.openPasswordModal = function () {
+    injectPasswordModalAndButton();
+    const modal = document.getElementById('user-password-modal');
+    const currentGroup = document.getElementById('pw-current-group');
+    const removeBtn = document.getElementById('pw-remove-btn');
+    const title = document.getElementById('pw-modal-title');
+    const feedback = document.getElementById('pw-modal-feedback');
+
+    document.getElementById('pw-current-input').value = '';
+    document.getElementById('pw-new-input').value = '';
+    document.getElementById('pw-confirm-input').value = '';
+    feedback.classList.add('hidden');
+
+    if (currentUserHasPassword) {
+      title.textContent = 'تغيير أو إلغاء كلمة المرور';
+      currentGroup.classList.remove('hidden');
+      removeBtn.classList.remove('hidden');
+    } else {
+      title.textContent = 'إنشاء كلمة مرور للحساب';
+      currentGroup.classList.add('hidden');
+      removeBtn.classList.add('hidden');
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  };
+
+  window.closePasswordModal = function () {
+    const modal = document.getElementById('user-password-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  window.submitUserPasswordChange = async function (removePassword) {
+    const currentPassword = document.getElementById('pw-current-input').value;
+    const newPassword = document.getElementById('pw-new-input').value.trim();
+    const confirmPassword = document.getElementById('pw-confirm-input').value.trim();
+    const feedback = document.getElementById('pw-modal-feedback');
+    const saveBtn = document.getElementById('pw-save-btn');
+
+    function showMsg(text, isError) {
+      feedback.textContent = text;
+      feedback.className = 'text-xs font-bold p-2.5 rounded-lg text-center ' +
+        (isError ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-700 border border-emerald-300');
+      feedback.classList.remove('hidden');
+    }
+
+    if (currentUserHasPassword && !currentPassword) {
+      showMsg('يرجى إدخال كلمة المرور الحالية أولاً', true);
+      return;
+    }
+
+    if (!removePassword) {
+      if (!newPassword || newPassword.length < 4) {
+        showMsg('كلمة المرور يجب أن لا تقل عن 4 أحرف أو أرقام', true);
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showMsg('كلمتا المرور غير متطابقتين', true);
+        return;
+      }
+    }
+
+    saveBtn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/password', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          removePassword: Boolean(removePassword),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || 'تعذر حفظ كلمة المرور', true);
+      } else {
+        currentUserHasPassword = Boolean(data.hasPassword);
+        updatePasswordButtonBadge();
+        showMsg(data.message || 'تم التحديث بنجاح', false);
+        setTimeout(() => closePasswordModal(), 1200);
+      }
+    } catch {
+      showMsg('تعذر الاتصال بالخادم', true);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  };
+
+  const uiObserver = new MutationObserver(() => {
+    injectLoginPasswordField();
+    injectPasswordModalAndButton();
+  });
+
+  if (document.body) {
+    uiObserver.observe(document.body, { childList: true, subtree: true });
+    injectLoginPasswordField();
+    injectPasswordModalAndButton();
+  } else {
+    document.addEventListener('DOMContentLoaded', () => {
+      uiObserver.observe(document.body, { childList: true, subtree: true });
+      injectLoginPasswordField();
+      injectPasswordModalAndButton();
+    });
+  }
+})();
+          </script>
 </body>
 </html>
