@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { db } from '@/lib/db';
+import { db, ensureSchema } from '@/lib/db';
 import { users } from '@/lib/db/schema';
-import { createSession, SESSION_COOKIE } from '@/lib/auth';
+import { createSession, SESSION_COOKIE, verifyPassword } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
+    await ensureSchema();
     const body = await request.json().catch(() => ({}));
     const rawCode =
       typeof body?.empCode === 'string'
@@ -15,6 +16,7 @@ export async function POST(request: NextRequest) {
         : '';
 
     const code = rawCode.trim();
+    const password = typeof body?.password === 'string' ? body.password : '';
 
     if (!code || code.length > 32) {
       return NextResponse.json(
@@ -36,6 +38,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // التحقق من كلمة المرور فقط إذا كان الموظف قد أنشأ كلمة مرور لحسابه
+    if (user.passwordHash) {
+      if (!password) {
+        return NextResponse.json(
+          { error: 'هذا الحساب محمي بكلمة مرور، يرجى إدخال كلمة المرور للمتابعة', requiresPassword: true },
+          { status: 401 }
+        );
+      }
+      const isValid = await verifyPassword(password, user.passwordHash);
+      if (!isValid) {
+        return NextResponse.json(
+          { error: 'كلمة المرور غير صحيحة', requiresPassword: true },
+          { status: 401 }
+        );
+      }
+    }
+
     const tempResponse = NextResponse.json({ success: true });
     const { isReadOnly } = await createSession(tempResponse, user.id);
 
@@ -49,6 +68,7 @@ export async function POST(request: NextRequest) {
         name: user.name,
         isAdmin: Boolean(user.isAdmin),
         isReadOnly,
+        hasPassword: Boolean(user.passwordHash),
       },
     });
 
@@ -65,7 +85,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (err) {
-    console.error('[Treasury] login error:', err);
+    console.error('[Treasury] Login error:', err);
     return NextResponse.json(
       { error: 'تعذر الاتصال بقاعدة البيانات' },
       { status: 500 }
