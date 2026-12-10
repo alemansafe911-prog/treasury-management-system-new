@@ -1,8 +1,8 @@
-import { createHash, randomBytes, scrypt as scryptCb } from 'node:crypto';
+import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { and, asc, eq, lt, ne } from 'drizzle-orm';
+import { and, eq, lt } from 'drizzle-orm';
 import { db, ensureSchema } from './db';
 import { sessions, users } from './db/schema';
 
@@ -10,8 +10,7 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number)
 
 export const SESSION_COOKIE = 'treasury_session';
 const SESSION_DAYS = 30;
-// مهلة الجلسة الأساسية: 12 ساعة (تظل نشطة حتى يقوم المستخدم بتسجيل الخروج)
-const LOCK_TIMEOUT_MS = 12 * 60 * 60 * 1000;
+const LOCK_TIMEOUT_MS = 90 * 1000;
 
 export type SessionUser = {
   id: number;
@@ -19,6 +18,7 @@ export type SessionUser = {
   name: string;
   isAdmin: boolean;
   isReadOnly: boolean;
+  hasPassword: boolean;
 };
 
 export async function hashPassword(password: string) {
@@ -28,7 +28,17 @@ export async function hashPassword(password: string) {
 }
 
 export async function verifyPassword(password: string, stored: string) {
-  return true;
+  try {
+    const [saltHex, hashHex] = stored.split(':');
+    if (!saltHex || !hashHex) return false;
+    const salt = Buffer.from(saltHex, 'hex');
+    const storedHash = Buffer.from(hashHex, 'hex');
+    const derivedHash = await scrypt(password, salt, 64);
+    if (storedHash.length !== derivedHash.length) return false;
+    return timingSafeEqual(storedHash, derivedHash);
+  } catch {
+    return false;
+  }
 }
 
 function hashToken(token: string) {
@@ -62,10 +72,8 @@ export async function createSession(response: NextResponse, userId: number) {
   const nowMs = now.getTime();
   const activeThresholdMs = nowMs - LOCK_TIMEOUT_MS;
 
-  // 1. حذف الجلسات المنتهية فقط
   await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)));
 
-  // 2. حذف الكوكي القديمة لنفس المتصفح فقط إن وجدت
   try {
     const existingToken = (await cookies()).get(SESSION_COOKIE)?.value;
     if (existingToken) {
@@ -73,8 +81,7 @@ export async function createSession(response: NextResponse, userId: number) {
     }
   } catch {}
 
-  // 3. جلب كل الجلسات الحالية لهذا الحساب
-  const allUserSessions = await db
+  const existingSessions = await db
     .select({
       tokenHash: sessions.tokenHash,
       isReadOnly: sessions.isReadOnly,
@@ -84,16 +91,14 @@ export async function createSession(response: NextResponse, userId: number) {
     .from(sessions)
     .where(eq(sessions.userId, userId));
 
-  // التحقق هل توجد جلسة أساسية (ليست للقراءة فقط) لا تزال صالحة
-  const hasActivePrimary = allUserSessions.some((s) => {
-    const ro = Boolean(s.isReadOnly) && String(s.isReadOnly) !== '0' && String(s.isReadOnly) !== 'false';
+  const hasActivePrimary = existingSessions.some((s) => {
+    const ro = Boolean(s.isReadOnly) || String(s.isReadOnly) === '1' || String(s.isReadOnly) === 'true';
     if (ro) return false;
     const expiresMs = toTimestampMs(s.expiresAt);
     const lastActiveMs = toTimestampMs(s.lastActiveAt);
     return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
   });
 
-  // إذا كان الحساب مفتوحاً في متصفح/جهاز آخر، الجلسة الجديدة تصبح عرض وطباعة فقط
   const isReadOnly = hasActivePrimary;
 
   const token = randomBytes(32).toString('base64url');
@@ -142,6 +147,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       id: users.id,
       empCode: users.empCode,
       name: users.name,
+      passwordHash: users.passwordHash,
       isAdmin: users.isAdmin,
       isReadOnly: sessions.isReadOnly,
       lastActiveAt: sessions.lastActiveAt,
@@ -159,7 +165,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     return null;
   }
 
-  // جلب جميع الجلسات الصالحة (غير المنتهية) لهذا المستخدم
   const activeSessions = await db
     .select({
       tokenHash: sessions.tokenHash,
@@ -171,11 +176,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   const validSessions = activeSessions.filter((s) => toTimestampMs(s.expiresAt) > nowMs);
 
-  // الجلسة الأولى (الأقدم في الجدول) هي فقط صاحبة الصلاحية الكاملة، وأي جلسة ثانية تصبح عرض وطباعة فقط
   const primarySession = validSessions[0];
-  const isSecondarySession = primarySession && primarySession.tokenHash !== tokenHash;
+  const isCurrentPrimary = primarySession && primarySession.tokenHash === tokenHash;
 
-  const effectiveReadOnly = Boolean(isSecondarySession);
+  const effectiveReadOnly = Boolean(!isCurrentPrimary);
 
   if (effectiveReadOnly !== Boolean(row.isReadOnly)) {
     await db
@@ -195,6 +199,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: row.name,
     isAdmin: Boolean(row.isAdmin),
     isReadOnly: effectiveReadOnly,
+    hasPassword: Boolean(row.passwordHash),
   };
 }
 
@@ -213,7 +218,7 @@ export async function withAuth(
     if (!user) return jsonError('يرجى تسجيل الدخول للوصول إلى النظام', 401);
     if (opts.admin && !user.isAdmin) return jsonError('هذه الصلاحية للمدير العام فقط', 403);
     if (user.isReadOnly && !opts.allowReadOnly) {
-      return jsonError('الحساب مفتوح حالياً من جهاز آخر - وضع العرض فقط لا يسمح بالتعديل', 403);
+      return jsonError('الحساب مفتوح حالياً من جهاز آخر — وضع العرض فقط لا يسمح بالتعديل', 403);
     }
     return await handler(user);
   } catch (err) {
