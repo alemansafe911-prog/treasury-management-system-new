@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt as scryptCb } from 'node:crypto';
 import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { and, eq, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, lt, ne } from 'drizzle-orm';
 import { db, ensureSchema } from './db';
 import { sessions, users } from './db/schema';
 
@@ -10,8 +10,8 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number)
 
 export const SESSION_COOKIE = 'treasury_session';
 const SESSION_DAYS = 30;
-// مدة اعتبار الجلسة الأساسية نشطة فعلياً (60 دقيقة من آخر تفاعل)
-const LOCK_TIMEOUT_MS = 60 * 60 * 1000;
+// مهلة الجلسة الأساسية: 12 ساعة (تظل نشطة حتى يقوم المستخدم بتسجيل الخروج)
+const LOCK_TIMEOUT_MS = 12 * 60 * 60 * 1000;
 
 export type SessionUser = {
   id: number;
@@ -65,7 +65,7 @@ export async function createSession(response: NextResponse, userId: number) {
   // 1. حذف الجلسات المنتهية فقط
   await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)));
 
-  // 2. إذا كان نفس المتصفح يحمل كوكي قديمة، نحذفها حتى لا يحجب نفسه
+  // 2. حذف الكوكي القديمة لنفس المتصفح فقط إن وجدت
   try {
     const existingToken = (await cookies()).get(SESSION_COOKIE)?.value;
     if (existingToken) {
@@ -73,7 +73,7 @@ export async function createSession(response: NextResponse, userId: number) {
     }
   } catch {}
 
-  // 3. فحص هل يوجد أي جهاز آخر فاتح هذا الحساب حالياً
+  // 3. جلب كل الجلسات الحالية لهذا الحساب
   const allUserSessions = await db
     .select({
       tokenHash: sessions.tokenHash,
@@ -84,14 +84,16 @@ export async function createSession(response: NextResponse, userId: number) {
     .from(sessions)
     .where(eq(sessions.userId, userId));
 
+  // التحقق هل توجد جلسة أساسية (ليست للقراءة فقط) لا تزال صالحة
   const hasActivePrimary = allUserSessions.some((s) => {
-    if (s.isReadOnly) return false;
+    const ro = Boolean(s.isReadOnly) && String(s.isReadOnly) !== '0' && String(s.isReadOnly) !== 'false';
+    if (ro) return false;
     const expiresMs = toTimestampMs(s.expiresAt);
     const lastActiveMs = toTimestampMs(s.lastActiveAt);
     return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
   });
 
-  // إذا كان الحساب مفتوحاً في جهاز آخر، الجلسة الجديدة تصبح للقراءة فقط إجبارياً
+  // إذا كان الحساب مفتوحاً في متصفح/جهاز آخر، الجلسة الجديدة تصبح عرض وطباعة فقط
   const isReadOnly = hasActivePrimary;
 
   const token = randomBytes(32).toString('base64url');
@@ -124,7 +126,7 @@ export async function touchPrimarySession() {
   await db
     .update(sessions)
     .set({ lastActiveAt: new Date() })
-    .where(and(eq(sessions.tokenHash, tokenHash), eq(sessions.isReadOnly, false)));
+    .where(eq(sessions.tokenHash, tokenHash));
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -157,32 +159,30 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     return null;
   }
 
-  let effectiveReadOnly = Boolean(row.isReadOnly);
+  let effectiveReadOnly =
+    Boolean(row.isReadOnly) && String(row.isReadOnly) !== '0' && String(row.isReadOnly) !== 'false';
 
   if (!effectiveReadOnly) {
     const activeThresholdMs = nowMs - LOCK_TIMEOUT_MS;
-    const otherPrimaries = await db
+    const otherSessions = await db
       .select({
         tokenHash: sessions.tokenHash,
+        isReadOnly: sessions.isReadOnly,
         lastActiveAt: sessions.lastActiveAt,
         expiresAt: sessions.expiresAt,
       })
       .from(sessions)
-      .where(
-        and(
-          eq(sessions.userId, row.id),
-          eq(sessions.isReadOnly, false),
-          ne(sessions.tokenHash, tokenHash)
-        )
-      );
+      .where(and(eq(sessions.userId, row.id), ne(sessions.tokenHash, tokenHash)));
 
-    const anotherIsActive = otherPrimaries.some((s) => {
+    const anotherPrimaryIsActive = otherSessions.some((s) => {
+      const ro = Boolean(s.isReadOnly) && String(s.isReadOnly) !== '0' && String(s.isReadOnly) !== 'false';
+      if (ro) return false;
       const expiresMs = toTimestampMs(s.expiresAt);
       const lastActiveMs = toTimestampMs(s.lastActiveAt);
       return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
     });
 
-    if (anotherIsActive) {
+    if (anotherPrimaryIsActive) {
       effectiveReadOnly = true;
       await db
         .update(sessions)
