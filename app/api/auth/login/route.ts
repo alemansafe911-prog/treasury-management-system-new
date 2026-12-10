@@ -38,15 +38,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // التحقق من كلمة المرور فقط إذا كان الموظف قد أنشأ كلمة مرور لحسابه
-    if (user.passwordHash) {
+    // لا يطلب باسورد إلا إذا كان الموظف أنشأ باسورد فعلياً بصيغة النظام الجديدة (salt:hash)
+    const storedHash = typeof user.passwordHash === 'string' ? user.passwordHash.trim() : '';
+    const hasValidNewPassword = /^[0-9a-f]{32}:[0-9a-f]{128}$/i.test(storedHash);
+
+    if (hasValidNewPassword) {
       if (!password) {
         return NextResponse.json(
           { error: 'هذا الحساب محمي بكلمة مرور، يرجى إدخال كلمة المرور للمتابعة', requiresPassword: true },
           { status: 401 }
         );
       }
-      const isValid = await verifyPassword(password, user.passwordHash);
+      const isValid = await verifyPassword(password, storedHash);
       if (!isValid) {
         return NextResponse.json(
           { error: 'كلمة المرور غير صحيحة', requiresPassword: true },
@@ -68,7 +71,7 @@ export async function POST(request: NextRequest) {
         name: user.name,
         isAdmin: Boolean(user.isAdmin),
         isReadOnly,
-        hasPassword: Boolean(user.passwordHash),
+        hasPassword: hasValidNewPassword,
       },
     });
 
