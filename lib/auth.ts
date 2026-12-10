@@ -159,41 +159,34 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     return null;
   }
 
-  let effectiveReadOnly =
-    Boolean(row.isReadOnly) && String(row.isReadOnly) !== '0' && String(row.isReadOnly) !== 'false';
+  // جلب جميع الجلسات الصالحة (غير المنتهية) لهذا المستخدم
+  const activeSessions = await db
+    .select({
+      tokenHash: sessions.tokenHash,
+      isReadOnly: sessions.isReadOnly,
+      expiresAt: sessions.expiresAt,
+    })
+    .from(sessions)
+    .where(eq(sessions.userId, row.id));
 
-  if (!effectiveReadOnly) {
-    const activeThresholdMs = nowMs - LOCK_TIMEOUT_MS;
-    const otherSessions = await db
-      .select({
-        tokenHash: sessions.tokenHash,
-        isReadOnly: sessions.isReadOnly,
-        lastActiveAt: sessions.lastActiveAt,
-        expiresAt: sessions.expiresAt,
-      })
-      .from(sessions)
-      .where(and(eq(sessions.userId, row.id), ne(sessions.tokenHash, tokenHash)));
+  const validSessions = activeSessions.filter((s) => toTimestampMs(s.expiresAt) > nowMs);
 
-    const anotherPrimaryIsActive = otherSessions.some((s) => {
-      const ro = Boolean(s.isReadOnly) && String(s.isReadOnly) !== '0' && String(s.isReadOnly) !== 'false';
-      if (ro) return false;
-      const expiresMs = toTimestampMs(s.expiresAt);
-      const lastActiveMs = toTimestampMs(s.lastActiveAt);
-      return expiresMs > nowMs && (lastActiveMs === 0 || lastActiveMs > activeThresholdMs);
-    });
+  // الجلسة الأولى (الأقدم في الجدول) هي فقط صاحبة الصلاحية الكاملة، وأي جلسة ثانية تصبح عرض وطباعة فقط
+  const primarySession = validSessions[0];
+  const isSecondarySession = primarySession && primarySession.tokenHash !== tokenHash;
 
-    if (anotherPrimaryIsActive) {
-      effectiveReadOnly = true;
-      await db
-        .update(sessions)
-        .set({ isReadOnly: true })
-        .where(eq(sessions.tokenHash, tokenHash));
-    } else {
-      await db
-        .update(sessions)
-        .set({ lastActiveAt: now })
-        .where(eq(sessions.tokenHash, tokenHash));
-    }
+  const effectiveReadOnly = Boolean(isSecondarySession);
+
+  if (effectiveReadOnly !== Boolean(row.isReadOnly)) {
+    await db
+      .update(sessions)
+      .set({ isReadOnly: effectiveReadOnly })
+      .where(eq(sessions.tokenHash, tokenHash));
+  } else if (!effectiveReadOnly) {
+    await db
+      .update(sessions)
+      .set({ lastActiveAt: now })
+      .where(eq(sessions.tokenHash, tokenHash));
   }
 
   return {
