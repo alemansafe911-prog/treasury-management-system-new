@@ -168,6 +168,13 @@
             box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32), 0 0 0 2.5px rgba(255, 255, 255, 0.95);
         }
 
+        /* تنسيق جدول السجل الراقي بسطر واحد */
+        .registry-table-refined th,
+        .registry-table-refined td {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
         /* وضع العرض فقط عند فتح الحساب من جهاز آخر */
         body.read-only-mode .ro-lock-disabled {
             pointer-events: none !important;
@@ -240,42 +247,6 @@
             
             @page { size: A5 landscape; margin: 5mm; }
         }
-            .no-print { display: none !important; }
-            .print-header { 
-                text-align: center; 
-                border-bottom: 2.5px solid #000000; 
-                margin-bottom: 10px; 
-                padding-bottom: 6px; 
-            }
-            .print-table-ruled {
-                width: 100%;
-                border-collapse: collapse;
-                border: 1.5px solid #000000 !important;
-                text-align: center;
-                direction: rtl;
-            }
-            .print-table-ruled th,
-            .print-table-ruled td {
-                border: 1.5px solid #000000 !important;
-                padding: 6px 8px;
-                color: #000000;
-            }
-            
-            .watermark {
-                position: fixed;
-                top: 52%;
-                left: 50%;
-                transform: translate(-50%, -50%) rotate(-32deg);
-                font-size: 62px;
-                color: rgba(0, 0, 0, 0.065) !important;
-                z-index: 0;
-                white-space: nowrap;
-                pointer-events: none;
-                font-weight: 900;
-            }
-            
-            @page { size: A5 landscape; margin: 4mm; }
-        }
 
         #welcome-screen { transition: opacity 0.2s ease-out, visibility 0.2s; }
         .logo-glow { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.5)); }
@@ -312,10 +283,10 @@
         <div class="text-center animate-bounce mb-8">
             <i class="fas fa-shield-alt text-7xl text-blue-500 logo-glow"></i>
         </div>
-        <h1 class="text-4xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 text-center px-4">
             نظام إدارة الخزينة المتقدم
         </h1>
-        <h2 class="text-2xl text-gray-300 mb-12 animate-pulse">تصميم وتطوير: <span class="font-extrabold text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">طاقم التشغيل مسؤولي الخزينة</span></h2>
+        <h2 class="text-2xl text-gray-300 mb-12 animate-pulse text-center px-4">تصميم وتطوير: <span class="font-extrabold text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]">طاقم التشغيل مسؤولي الخزينة</span></h2>
         
         <button onclick="enterSystem()" class="group relative px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xl rounded-full shadow-[0_0_20px_rgba(37,99,236,0.5)] transition-all overflow-hidden">
             <span class="relative z-10">دخول للنظام</span>
@@ -865,75 +836,75 @@
 
             <!-- النظام الخامس: السجل الشامل -->
             <section id="sys-registry" class="system-section hidden w-full max-w-[99%] mx-auto space-y-5">
-                <div class="bg-white p-6 rounded-2xl shadow-xl border-2 border-slate-300">
-                    <div class="flex flex-wrap justify-between items-start gap-4 mb-6 border-b-2 border-slate-200 pb-5">
+                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-xl border border-slate-200">
+                    <div class="flex flex-wrap justify-between items-start gap-4 mb-5 border-b border-slate-200 pb-4">
                         <div>
-                            <h3 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2.5">
-                                <i class="fas fa-archive text-amber-500 text-3xl"></i>
+                            <h3 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2.5">
+                                <i class="fas fa-archive text-amber-500 text-2xl"></i>
                                 <span>سجل الخزينة الشامل للعمليات المرحلة</span>
                             </h3>
-                            <div class="text-sm md:text-base text-slate-700 mt-2.5 font-extrabold flex flex-wrap items-center gap-3 bg-slate-100 px-4 py-2 rounded-xl border border-slate-300">
-                                <span>إجمالي السجل المحفوظ: <strong id="registry-total-all-count" class="text-slate-950 text-lg">0</strong> عملية</span>
-                                <span class="text-slate-400">|</span>
-                                <span>المعروض في الفترة: <strong id="registry-period-count" class="text-blue-700 text-lg">0</strong> عملية</span>
-                                <span class="text-slate-400">|</span>
-                                <span>إجمالي قيمة الفترة: <strong id="registry-period-sum" class="text-emerald-700 text-lg font-black">0.00</strong></span>
+                            <div class="text-xs md:text-sm text-slate-700 mt-2 font-extrabold flex flex-wrap items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                                <span>إجمالي السجل: <strong id="registry-total-all-count" class="text-slate-950 text-base">0</strong> عملية</span>
+                                <span class="text-slate-300">|</span>
+                                <span>المعروض في الفترة: <strong id="registry-period-count" class="text-blue-700 text-base">0</strong> عملية</span>
+                                <span class="text-slate-300">|</span>
+                                <span>إجمالي قيمة الفترة: <strong id="registry-period-sum" class="text-emerald-700 text-base font-black">0.00</strong></span>
                             </div>
                         </div>
 
                         <!-- أداة فترة العرض والتنقل بالتاريخ -->
-                        <div class="bg-slate-50 border-2 border-sky-500/70 rounded-lg p-2.5 shadow-sm min-w-[290px]" dir="rtl">
-                            <div class="text-right font-black text-slate-800 text-xs border-b-2 border-sky-500 pb-1 mb-2 flex justify-between items-center">
+                        <div class="bg-slate-50 border border-sky-500/60 rounded-xl p-2.5 shadow-sm min-w-[280px]" dir="rtl">
+                            <div class="text-right font-black text-slate-800 text-xs border-b border-sky-200 pb-1 mb-2 flex justify-between items-center">
                                 <span>فترة العرض</span>
                                 <button type="button" onclick="setRegistryPeriodMode('all')" id="btn-period-all" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-0.5 rounded font-bold transition-colors">عرض الكل</button>
                             </div>
                             <div class="flex items-center justify-center gap-1.5 mb-2" dir="ltr">
-                                <input type="text" id="reg-date-from" class="w-28 text-center font-mono font-bold text-sm bg-white border border-gray-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none rounded py-1 text-slate-900 shadow-inner" value="30.11.2026" placeholder="DD.MM.YYYY" onchange="applyManualRegistryDateRange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyManualRegistryDateRange(); }">
+                                <input type="text" id="reg-date-from" class="w-28 text-center font-mono font-bold text-xs bg-white border border-gray-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none rounded py-1 text-slate-900 shadow-inner" value="30.11.2026" placeholder="DD.MM.YYYY" onchange="applyManualRegistryDateRange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyManualRegistryDateRange(); }">
                                 <span class="font-black text-slate-700">-</span>
-                                <input type="text" id="reg-date-to" class="w-28 text-center font-mono font-bold text-sm bg-white border border-gray-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none rounded py-1 text-slate-900 shadow-inner" value="30.11.2026" placeholder="DD.MM.YYYY" onchange="applyManualRegistryDateRange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyManualRegistryDateRange(); }">
+                                <input type="text" id="reg-date-to" class="w-28 text-center font-mono font-bold text-xs bg-white border border-gray-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none rounded py-1 text-slate-900 shadow-inner" value="30.11.2026" placeholder="DD.MM.YYYY" onchange="applyManualRegistryDateRange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyManualRegistryDateRange(); }">
                             </div>
                             <div class="space-y-1">
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="navigateRegistryPeriod('day', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="اليوم التالي">
-                                        <i class="fas fa-play text-xs"></i>
+                                    <button type="button" onclick="navigateRegistryPeriod('day', 1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="اليوم التالي">
+                                        <i class="fas fa-play text-[10px]"></i>
                                     </button>
-                                    <button type="button" onclick="setRegistryPeriodMode('day')" id="btn-period-day" class="flex-1 h-7 bg-sky-100 border border-sky-400 rounded font-bold text-xs text-slate-900 hover:bg-sky-200 transition-colors">اليوم</button>
-                                    <button type="button" onclick="navigateRegistryPeriod('day', -1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="اليوم السابق">
-                                        <i class="fas fa-play fa-rotate-180 text-xs"></i>
-                                    </button>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="navigateRegistryPeriod('week', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الأسبوع التالي">
-                                        <i class="fas fa-play text-xs"></i>
-                                    </button>
-                                    <button type="button" onclick="setRegistryPeriodMode('week')" id="btn-period-week" class="flex-1 h-7 bg-white border border-gray-300 rounded font-bold text-xs text-slate-900 hover:bg-sky-100 transition-colors">هذا الأسبوع</button>
-                                    <button type="button" onclick="navigateRegistryPeriod('week', -1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الأسبوع السابق">
-                                        <i class="fas fa-play fa-rotate-180 text-xs"></i>
+                                    <button type="button" onclick="setRegistryPeriodMode('day')" id="btn-period-day" class="flex-1 h-6 bg-sky-100 border border-sky-400 rounded font-bold text-xs text-slate-900 hover:bg-sky-200 transition-colors">اليوم</button>
+                                    <button type="button" onclick="navigateRegistryPeriod('day', -1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="اليوم السابق">
+                                        <i class="fas fa-play fa-rotate-180 text-[10px]"></i>
                                     </button>
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <button type="button" onclick="navigateRegistryPeriod('month', 1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الشهر التالي">
-                                        <i class="fas fa-play text-xs"></i>
+                                    <button type="button" onclick="navigateRegistryPeriod('week', 1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الأسبوع التالي">
+                                        <i class="fas fa-play text-[10px]"></i>
                                     </button>
-                                    <button type="button" onclick="setRegistryPeriodMode('month')" id="btn-period-month" class="flex-1 h-7 bg-white border border-gray-300 rounded font-bold text-xs text-slate-900 hover:bg-sky-100 transition-colors">الفترة الحالية</button>
-                                    <button type="button" onclick="navigateRegistryPeriod('month', -1)" class="w-8 h-7 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الشهر السابق">
-                                        <i class="fas fa-play fa-rotate-180 text-xs"></i>
+                                    <button type="button" onclick="setRegistryPeriodMode('week')" id="btn-period-week" class="flex-1 h-6 bg-white border border-gray-300 rounded font-bold text-xs text-slate-900 hover:bg-sky-100 transition-colors">هذا الأسبوع</button>
+                                    <button type="button" onclick="navigateRegistryPeriod('week', -1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الأسبوع السابق">
+                                        <i class="fas fa-play fa-rotate-180 text-[10px]"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="navigateRegistryPeriod('month', 1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الشهر التالي">
+                                        <i class="fas fa-play text-[10px]"></i>
+                                    </button>
+                                    <button type="button" onclick="setRegistryPeriodMode('month')" id="btn-period-month" class="flex-1 h-6 bg-white border border-gray-300 rounded font-bold text-xs text-slate-900 hover:bg-sky-100 transition-colors">الفترة الحالية</button>
+                                    <button type="button" onclick="navigateRegistryPeriod('month', -1)" class="w-7 h-6 bg-white hover:bg-sky-50 border border-gray-300 rounded flex items-center justify-center text-slate-600 hover:text-sky-700 transition-colors" title="الشهر السابق">
+                                        <i class="fas fa-play fa-rotate-180 text-[10px]"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex gap-2.5 flex-wrap items-center">
-                            <button onclick="manualSyncCloudNow()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg hover:bg-emerald-700 transition-colors text-sm font-extrabold flex items-center gap-1.5 shadow">
+                        <div class="flex gap-2 flex-wrap items-center">
+                            <button onclick="manualSyncCloudNow()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition-colors text-xs font-extrabold flex items-center gap-1.5 shadow">
                                 <i class="fas fa-cloud-download-alt"></i><span>مزامنة السيرفر</span>
                             </button>
-                            <button onclick="toggleSelectAllVisible()" id="btn-select-all-registry" class="bg-slate-800 text-white px-4 py-2.5 rounded-lg hover:bg-slate-700 transition-colors text-sm font-extrabold flex items-center gap-1.5 shadow">
+                            <button onclick="toggleSelectAllVisible()" id="btn-select-all-registry" class="bg-slate-800 text-white px-3.5 py-2 rounded-lg hover:bg-slate-700 transition-colors text-xs font-extrabold flex items-center gap-1.5 shadow">
                                 <i class="fas fa-check-square"></i><span>تحديد المعروض</span>
                             </button>
-                            <button onclick="deleteSelectedRecords()" id="btn-delete-selected-registry" class="bg-red-600 text-white px-4 py-2.5 rounded-lg hover:bg-red-700 transition-colors text-sm font-extrabold flex items-center gap-1.5 shadow">
+                            <button onclick="deleteSelectedRecords()" id="btn-delete-selected-registry" class="bg-red-600 text-white px-3.5 py-2 rounded-lg hover:bg-red-700 transition-colors text-xs font-extrabold flex items-center gap-1.5 shadow">
                                 <i class="fas fa-trash-alt"></i><span>حذف المحدد (<span id="selected-records-count">0</span>)</span>
                             </button>
-                            <select id="registry-filter" class="border-2 border-slate-400 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 text-sm font-extrabold text-slate-800 bg-white" onchange="onRegistryFilterChange()">
+                            <select id="registry-filter" class="border border-slate-300 rounded-lg p-2 focus:outline-none focus:border-blue-600 text-xs font-extrabold text-slate-800 bg-white shadow-sm" onchange="onRegistryFilterChange()">
                                 <option value="all">جميع الأنظمة</option>
                                 <option value="window">الشباك</option>
                                 <option value="inventory">الجرد</option>
@@ -943,23 +914,23 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto rounded-xl border-2 border-slate-800 shadow-lg">
-                        <table class="w-full text-center border-collapse text-base md:text-lg">
+                    <div class="overflow-x-auto rounded-xl border border-slate-300 shadow-sm">
+                        <table class="registry-table-refined w-full text-center border-collapse text-sm">
                             <thead>
-                                <tr class="bg-slate-900 text-white text-base md:text-lg font-black">
-                                    <th class="border border-slate-700 p-3.5 w-14">
-                                        <input type="checkbox" id="registry-master-checkbox" onchange="toggleMasterCheckbox(this)" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                                <tr class="bg-slate-900 text-white text-xs md:text-sm font-extrabold tracking-wide">
+                                    <th class="border-b border-l border-slate-700 px-3 py-3 w-11">
+                                        <input type="checkbox" id="registry-master-checkbox" onchange="toggleMasterCheckbox(this)" class="w-4 h-4 accent-amber-500 cursor-pointer">
                                     </th>
-                                    <th class="border border-slate-700 p-3.5">رقم المسلسل</th>
-                                    <th class="border border-slate-700 p-3.5">التاريخ والوقت</th>
-                                    <th class="border border-slate-700 p-3.5">نوع المعاملة</th>
-                                    <th class="border border-slate-700 p-3.5">البيان / رقم الدور</th>
-                                    <th class="border border-slate-700 p-3.5">القيمة الإجمالية</th>
-                                    <th class="border border-slate-700 p-3.5">الحالة / الفارق</th>
-                                    <th class="border border-slate-700 p-3.5">إجراءات</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3">رقم المسلسل</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3">التاريخ والوقت</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3">نوع المعاملة</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3 text-right">البيان / رقم الدور</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3">القيمة الإجمالية</th>
+                                    <th class="border-b border-l border-slate-700 px-3 py-3">الحالة / الفارق</th>
+                                    <th class="border-b border-slate-700 px-3 py-3">إجراءات</th>
                                 </tr>
                             </thead>
-                            <tbody id="registry-table-body" class="divide-y divide-slate-300 bg-white"></tbody>
+                            <tbody id="registry-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
                         </table>
                     </div>
 
@@ -1079,7 +1050,7 @@
                         <i class="fas fa-info-circle text-blue-500"></i> حالة النظام والمزامنة السحابية
                     </h4>
                     <div class="text-sm space-y-1 text-gray-600">
-                        <div>إصدار النظام الحالي: <span id="current-system-version-label" class="font-bold text-slate-800">V2.9.9</span></div>
+                        <div>إصدار النظام الحالي: <span id="current-system-version-label" class="font-bold text-slate-800">V3.0.0</span></div>
                         <div>المصمم والمطور المعتمد: <span class="font-bold text-blue-600">طاقم التشغيل مسؤولي الخزينة</span></div>
                         <div>حالة السيرفر السحابي: <span id="modal-cloud-sync-status" class="font-bold text-emerald-600">متصل ومفعّل (مزامنة تلقائية بين الأجهزة)</span></div>
                         <div id="update-status-text" class="text-emerald-600 font-bold mt-2">
@@ -1158,7 +1129,7 @@
         </div>
     </div>
 
-    <!-- نافذة عرض المعاملة (تفاصيل ومراجعة المعاملة بالشكل القديم المعتمد) -->
+    <!-- نافذة عرض المعاملة (تفاصيل ومراجعة المعاملة بالشكل المعتمد) -->
     <div id="view-record-modal" class="fixed inset-0 bg-slate-900/80 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white rounded-2xl shadow-2xl flex flex-col w-full max-w-3xl max-h-[90vh] overflow-hidden">
             <div class="bg-slate-800 text-white p-4 flex justify-between items-center">
@@ -1268,29 +1239,6 @@
                     }
                     return rawFetch(resource, init);
                 };
-
-                if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                    const swCode = `
-                        const CACHE_NAME = 'treasury-silent-tunnel-v1';
-                        self.addEventListener('install', e => self.skipWaiting());
-                        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-                        self.addEventListener('fetch', e => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(
-                                fetch(e.request).then(res => {
-                                    if (res && res.ok) {
-                                        const clone = res.clone();
-                                        caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(()=>{});
-                                    }
-                                    return res;
-                                }).catch(() => caches.match(e.request))
-                            );
-                        });
-                    `;
-                    const blob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(blob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
-                }
             } catch (e) {}
         })();
 
@@ -1358,7 +1306,7 @@
         }, true);
 
         const OFFICIAL_SYSTEM_URL = "https://treasury-management-system-new.vercel.app/";
-        const SYSTEM_VERSION = "V2.9.9";
+        const SYSTEM_VERSION = "V3.0.0";
         const SYSTEM_ADMIN_CODE = "1816";
 
         // ==========================================
@@ -1405,11 +1353,11 @@
             }
         }
 
-        async function cloudGetJson(key) {
+        async function cloudGetJson(key, timeoutMs = 4500) {
             if (!navigator.onLine) return null;
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
                 const res = await fetch(`${CLOUD_API_BASE}/${encodeURIComponent(key)}?_t=${Date.now()}`, {
                     cache: 'no-store',
                     signal: controller.signal
@@ -1432,7 +1380,7 @@
             }
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 6000);
+                const timer = setTimeout(() => controller.abort(), 5500);
                 const res = await fetch(`${CLOUD_API_BASE}/${encodeURIComponent(key)}`, {
                     method: 'POST',
                     body: JSON.stringify(payloadObj),
@@ -1497,7 +1445,7 @@
                 await doPush();
             } else {
                 if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-                cloudSyncTimer = setTimeout(doPush, 600);
+                cloudSyncTimer = setTimeout(doPush, 500);
             }
         }
 
@@ -1509,13 +1457,13 @@
             const prefix = 'emp_' + empCode + '_';
             if (!isBackgroundPoll) updateCloudSyncBadge('syncing', 'جاري جلب البيانات...');
 
-            const remoteBundle = await cloudGetJson(`data_${empCode}`);
+            const remoteBundle = await cloudGetJson(`data_${empCode}`, 5000);
             if (remoteBundle && typeof remoteBundle === 'object') {
                 let changed = false;
 
                 if (Array.isArray(remoteBundle.records)) {
+                    const remoteHash = JSON.stringify(remoteBundle.records.map(r => r.serial)) + '_' + remoteBundle.records.length;
                     if (isReadOnlySession) {
-                        const remoteHash = JSON.stringify(remoteBundle.records.map(r => r.serial)) + '_' + remoteBundle.records.length;
                         if (remoteHash !== lastCloudHash) {
                             records = remoteBundle.records;
                             lastCloudHash = remoteHash;
@@ -1526,6 +1474,7 @@
                         const merged = mergeRecordsArrays(records, remoteBundle.records);
                         if (merged.length !== localCount || (!isBackgroundPoll && remoteBundle.records.length > 0)) {
                             records = merged;
+                            lastCloudHash = JSON.stringify(records.map(r => r.serial)) + '_' + records.length;
                             changed = true;
                         }
                     }
@@ -1558,7 +1507,7 @@
 
                 if (remoteBundle.currentState && Object.keys(remoteBundle.currentState).length > 0) {
                     const localStateRaw = localStorage.getItem(prefix + SYSTEM_STATE_KEY);
-                    if (!localStateRaw || isReadOnlySession) {
+                    if (!localStateRaw || isReadOnlySession || !isBackgroundPoll) {
                         localStorage.setItem(prefix + SYSTEM_STATE_KEY, JSON.stringify(remoteBundle.currentState));
                         changed = true;
                     }
@@ -1604,7 +1553,7 @@
                     };
                     await cloudSetJson('global_system_config', globalPayload);
                 } else {
-                    const remoteCfg = await cloudGetJson('global_system_config');
+                    const remoteCfg = await cloudGetJson('global_system_config', 3000);
                     if (remoteCfg && typeof remoteCfg === 'object') {
                         if (remoteCfg.dynamicEmployees && typeof remoteCfg.dynamicEmployees === 'object') {
                             const localDyn = JSON.parse(localStorage.getItem('treasury_dynamic_employees') || '{}');
@@ -1636,9 +1585,7 @@
             const updated = await pullAccountCloudBundle(currentEmpCode, false);
             if (updated) {
                 renderRegistry();
-                if (isReadOnlySession) {
-                    restoreCurrentState();
-                }
+                restoreCurrentState();
             }
             showToast('تمت مزامنة السجل وبيانات الخزينة مع السيرفر السحابي بنجاح', 'success');
         };
@@ -1751,32 +1698,9 @@
                     setTimeout(() => {
                         sessionSyncChannel.removeEventListener('message', handler);
                         resolve(found);
-                    }, 60);
+                    }, 40);
                 });
                 if (channelConflict) return true;
-            }
-
-            if (navigator.onLine) {
-                try {
-                    const controller = new AbortController();
-                    const tId = setTimeout(() => controller.abort(), 1200);
-                    const res = await fetch(`${REMOTE_SESSION_API_BASE}/sess_${encodeURIComponent(cleanCode)}?_t=${Date.now()}`, {
-                        cache: 'no-store',
-                        signal: controller.signal
-                    });
-                    clearTimeout(tId);
-                    if (res.ok) {
-                        const text = await res.text();
-                        if (text && text.trim().startsWith('{')) {
-                            const remoteSess = JSON.parse(text);
-                            if (remoteSess && isSessionStillFresh(remoteSess) && remoteSess.ownerId !== CURRENT_DEVICE_TAB_ID) {
-                                localSessions[cleanCode] = remoteSess;
-                                saveLocalSessionsMap(localSessions);
-                                return true;
-                            }
-                        }
-                    }
-                } catch (e) {}
             }
 
             return false;
@@ -1835,14 +1759,12 @@
 
             cloudPollTimer = setInterval(async () => {
                 if (!currentEmpCode || !navigator.onLine) return;
-                if (isReadOnlySession) {
-                    const changed = await pullAccountCloudBundle(currentEmpCode, true);
-                    if (changed) {
-                        renderRegistry();
-                        restoreCurrentState();
-                    }
+                const changed = await pullAccountCloudBundle(currentEmpCode, true);
+                if (changed) {
+                    renderRegistry();
+                    if (isReadOnlySession) restoreCurrentState();
                 }
-            }, 8000);
+            }, 10000);
         }
 
         async function releaseActiveSession(empCode) {
@@ -3039,7 +2961,6 @@
             });
 
             localStorage.setItem(userPrefix + SYSTEM_STATE_KEY, JSON.stringify(state));
-            // رفع تلقائي للسيرفر السحابي لضمان المزامنة بين الأجهزة
             if (currentEmpCode && !isReadOnlySession) {
                 pushAccountCloudBundle(currentEmpCode, false);
             }
@@ -3101,7 +3022,7 @@
                     }
                     if (state.bank.wahaOperator) {
                         const wahaSigEl = document.getElementById('waha-operator-signature');
-                        if (wahaSigEl) wahaSigEl.value = state.bank.wahaOperator;
+                        if (wahaSigEl) wahaSigEl.value = stripEmployeeTitle(state.bank.wahaOperator);
                     }
                     calculateWaha();
                     calculateBank();
@@ -3310,7 +3231,7 @@
                 const activeNotes = localStorage.getItem('treasury_custom_update_notes') || '';
                 statusText.innerHTML = `<span class="text-emerald-600 font-bold"><i class="fas fa-shield-alt ml-1"></i>نظامك محمي ومحدث بالكامل! (${activeVer}) ${activeNotes ? '- ' + activeNotes : ''}</span>`;
                 showToast("الأنظمة تعمل بأحدث إصدار", "success");
-            }, 400);
+            }, 300);
         };
 
         window.exportBackup = function() {
@@ -3394,8 +3315,8 @@
             window.location.reload(); 
         };
 
+        // تسجيل دخول فوري وسريع بدون انتظار الشبكة
         window.verifyLogin = async function() {
-            await syncGlobalConfigWithCloud(false);
             const empCode = document.getElementById('employee-code').value.trim();
             const enteredPwd = (document.getElementById('employee-password')?.value || '').trim();
             const empDb = getEmployeeDatabase();
@@ -3436,7 +3357,19 @@
 
             saveLoginCodeToHistory(empCode, currentUser);
             hideSavedCodesDropdown();
+            // الدخول الفوري للشاشة الرئيسية
             await grantSystemAccess();
+
+            // تحديث الإعدادات والبيانات من السيرفر في الخلفية فوراً دون تعطيل المستخدم
+            if (navigator.onLine) {
+                syncGlobalConfigWithCloud(false).catch(() => {});
+                pullAccountCloudBundle(empCode, false).then((changed) => {
+                    if (changed) {
+                        renderRegistry();
+                        restoreCurrentState();
+                    }
+                }).catch(() => {});
+            }
         };
 
         // ==========================================
@@ -3508,7 +3441,6 @@
                     localStorage.setItem(userPrefix + 'treasury_records', JSON.stringify(records.slice(0, 500)));
                 } catch (e2) {}
             }
-            // دفع فوري للسيرفر السحابي عند حفظ أي معاملة
             if (currentEmpCode && !isReadOnlySession) {
                 pushAccountCloudBundle(currentEmpCode, true);
             }
@@ -3527,13 +3459,7 @@
             const savedQueueVisibility = localStorage.getItem('treasury_show_queue_panel') === 'true';
             window.toggleQueuePanel(savedQueueVisibility);
 
-            // 1. تحميل البيانات المحلية أولاً للسرعة
             records = await loadRecordsFromInfiniteStorage(userPrefix);
-
-            // 2. جلب أحدث البيانات من السيرفر السحابي لفتح الحساب من أي جهاز/مكان
-            if (navigator.onLine && currentEmpCode) {
-                await pullAccountCloudBundle(currentEmpCode, false);
-            }
 
             currentQueueNumber = parseInt(localStorage.getItem(userPrefix + 'treasury_queue_number') || '0');
             if(document.getElementById('window-queue-input')) {
@@ -4370,33 +4296,35 @@
 
             document.getElementById('inv-book-balance').value = '';
             document.querySelectorAll('input[data-sys="inventory"]').forEach(el => el.value = '');
-            
             calculateInventory();
             clearSystemState('inventory'); 
-            showToast('تم ترحيل الجرد (مع تثبيت المتعلقات)', 'success');
-            
-            document.getElementById('inv-book-balance').focus();
+            showToast('تم ترحيل الجرد (تم الاحتفاظ بالمتعلقات كما هي)', 'success');
+
+            const bookInputAfterSubmit = document.getElementById('inv-book-balance');
+            if(bookInputAfterSubmit) {
+                bookInputAfterSubmit.focus();
+                bookInputAfterSubmit.select();
+            }
+
             const mainContent = document.getElementById('main-content');
             if(mainContent) mainContent.scrollTo({top: 0, behavior: 'smooth'});
         }
 
         function initBanks() {
             const container = document.getElementById('bank-selector');
-            container.innerHTML = '';
             BANKS.forEach(bank => {
                 const btn = document.createElement('button');
-                btn.className = 'bank-btn p-4 rounded-xl border-2 border-gray-200 hover:border-teal-500 transition-all flex flex-col items-center gap-2 bg-gray-50';
-                btn.innerHTML = `${bank.svg}<span class="font-bold text-sm text-center">${bank.name}</span>`;
+                btn.className = 'bank-btn border-2 border-gray-200 rounded-xl p-3 flex flex-col items-center justify-center gap-2 hover:border-teal-500 transition-all bg-gray-50';
+                btn.innerHTML = `${bank.svg}<span class="font-bold text-sm text-gray-700">${bank.name}</span>`;
                 btn.onclick = () => {
                     if (guardReadOnlyAction()) return;
                     document.querySelectorAll('.bank-btn').forEach(b => {
                         b.classList.remove('border-teal-500', 'bg-teal-50');
                         b.classList.add('border-gray-200', 'bg-gray-50');
                     });
-                    btn.classList.add('border-teal-500', 'bg-teal-50');
                     btn.classList.remove('border-gray-200', 'bg-gray-50');
+                    btn.classList.add('border-teal-500', 'bg-teal-50');
                     document.getElementById('selected-bank').value = bank.name;
-                    saveCurrentState();
                 };
                 container.appendChild(btn);
             });
@@ -4405,25 +4333,20 @@
         window.handleBankStatementKey = function(event) {
             if(event.key === 'Enter') { 
                 event.preventDefault(); 
-                const firstInput = document.querySelector(`input[data-sys='bank'][data-col='0'][data-row='0']`); 
-                if(firstInput) {
-                    firstInput.focus({ preventScroll: true });
-                    firstInput.select();
-                    scrollToCashGrid(document.getElementById('bank-cash-grid-container'), null);
-                }
+                const firstDep = document.querySelector('#bank-deposit-tbody input');
+                if(firstDep) { firstDep.focus(); firstDep.select(); }
             }
         }
 
         window.addBankDepositRow = function(bank = '', amount = '', owner = '', acc = '', depositor = '') {
             const tbody = document.getElementById('bank-deposit-tbody');
             const tr = document.createElement('tr');
-            tr.className = 'bg-white';
             tr.innerHTML = `
-                <td class="border border-gray-300 p-1"><input type="text" class="dep-bank w-full p-1 text-center font-bold focus:bg-teal-50 outline-none text-xs" placeholder="البنك" value="${bank}" onkeydown="handleDepositKey(event, this)"></td>
-                <td class="border border-gray-300 p-1"><input type="text" class="dep-amount w-full p-1 text-center font-bold text-teal-700 focus:bg-teal-50 outline-none text-xs" placeholder="0.00" value="${amount}" onblur="evaluateInput(this); saveCurrentState();" onkeydown="handleDepositKey(event, this)"></td>
-                <td class="border border-gray-300 p-1"><input type="text" class="dep-owner w-full p-1 text-center focus:bg-teal-50 outline-none text-xs" placeholder="اسم صاحب الحساب" value="${owner}" onkeydown="handleDepositKey(event, this)"></td>
-                <td class="border border-gray-300 p-1"><input type="text" class="dep-acc w-full p-1 text-center font-mono focus:bg-teal-50 outline-none text-xs" placeholder="رقم الحساب" value="${acc}" onkeydown="handleDepositKey(event, this)"></td>
-                <td class="border border-gray-300 p-1"><input type="text" class="dep-depositor w-full p-1 text-center focus:bg-teal-50 outline-none text-xs" placeholder="اسم المودع" value="${depositor}" onkeydown="handleDepositKey(event, this)"></td>
+                <td class="border border-gray-300 p-1"><input type="text" class="dep-bank w-full text-center outline-none bg-transparent" placeholder="البنك" value="${bank}" onkeydown="handleDepositKey(event, this)"></td>
+                <td class="border border-gray-300 p-1"><input type="text" class="dep-amount w-full text-center outline-none font-bold text-teal-700 bg-transparent" placeholder="0" value="${amount}" onblur="evaluateInput(this); saveCurrentState();" onkeydown="handleDepositKey(event, this)"></td>
+                <td class="border border-gray-300 p-1"><input type="text" class="dep-owner w-full text-center outline-none bg-transparent" placeholder="صاحب الحساب" value="${owner}" onkeydown="handleDepositKey(event, this)"></td>
+                <td class="border border-gray-300 p-1"><input type="text" class="dep-acc w-full text-center outline-none font-mono bg-transparent" placeholder="رقم الحساب" value="${acc}" onkeydown="handleDepositKey(event, this)"></td>
+                <td class="border border-gray-300 p-1"><input type="text" class="dep-depositor w-full text-center outline-none bg-transparent" placeholder="اسم المودع" value="${depositor}" onkeydown="handleDepositKey(event, this)"></td>
                 <td class="border border-gray-300 p-1"><button onclick="if(!guardReadOnlyAction()){ this.closest('tr').remove(); saveCurrentState(); }" class="text-red-500 hover:text-red-700"><i class="fas fa-times"></i></button></td>
             `;
             tbody.appendChild(tr);
@@ -4431,285 +4354,232 @@
         }
 
         window.handleDepositKey = function(event, el) {
-            if (event.key === 'Enter') {
+            if(event.key === 'Enter') {
                 event.preventDefault();
-                if (el.classList.contains('dep-amount')) evaluateInput(el);
+                if(el.classList.contains('dep-amount')) evaluateInput(el);
                 saveCurrentState();
-
-                const tr = el.closest('tr');
-                const inputs = Array.from(tr.querySelectorAll('input'));
-                const idx = inputs.indexOf(el);
-                if (idx < inputs.length - 1) {
-                    inputs[idx + 1].focus();
-                    inputs[idx + 1].select();
+                
+                const allInputs = Array.from(document.querySelectorAll('#bank-deposit-tbody input'));
+                const idx = allInputs.indexOf(el);
+                if(idx > -1 && idx < allInputs.length - 1) {
+                    allInputs[idx+1].focus();
+                    allInputs[idx+1].select();
                 } else {
-                    const nextTr = tr.nextElementSibling;
-                    if (nextTr) {
-                        const firstInp = nextTr.querySelector('input');
-                        if (firstInp) { firstInp.focus(); firstInp.select(); }
-                    } else {
-                        const firstWaha = document.querySelector('.waha-count[data-row="0"]');
-                        if (firstWaha) { firstWaha.focus(); firstWaha.select(); }
+                    const firstGrid = document.querySelector('input[data-sys="bank"][data-col="0"][data-row="0"]');
+                    if(firstGrid) {
+                        firstGrid.focus({ preventScroll: true });
+                        firstGrid.select();
+                        const container = document.getElementById('bank-cash-grid-container');
+                        scrollToCashGrid(container, null);
                     }
                 }
             }
         }
 
-        function initWahaTable() {
+        window.initWahaTable = function() {
             const tbody = document.getElementById('waha-tbody');
-            if (!tbody) return;
-            if (tbody.children.length === DENOMINATIONS.length) return;
+            if (!tbody || tbody.children.length > 0) return;
             tbody.innerHTML = '';
-            DENOMINATIONS.forEach((denom, i) => {
+            DENOMINATIONS.forEach((denom, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = 'bg-white hover:bg-amber-50/40 transition-colors';
+                tr.className = 'hover:bg-amber-50/50 transition-colors';
                 tr.innerHTML = `
-                    <td class="border-2 border-slate-800 p-2 font-black text-2xl bg-slate-100 text-slate-950">${denom} ج</td>
+                    <td class="border-2 border-slate-800 p-2 bg-slate-100 text-2xl font-black text-slate-900">${denom}</td>
                     <td class="border-2 border-slate-800 p-0 bg-purple-50/60">
-                        <input type="text" class="waha-count w-full h-12 text-center font-black text-2xl text-purple-950 bg-transparent outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" data-row="${i}" data-denom="${denom}" placeholder="0" oninput="calculateWaha()" onblur="evaluateInput(this); calculateWaha(); saveCurrentState();" onkeydown="handleWahaKey(event, ${i})">
+                        <input type="text" class="waha-count w-full h-full min-h-[46px] text-center font-black text-2xl text-purple-950 bg-transparent outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" data-denom="${denom}" data-row="${idx}" placeholder="0" onblur="evaluateInput(this); calculateWaha(); saveCurrentState();" oninput="calculateWaha()" onkeydown="handleWahaKey(event, ${idx})">
                     </td>
-                    <td class="border-2 border-slate-800 p-2 font-black text-2xl text-slate-900 waha-row-total" data-row="${i}">0.00</td>
+                    <td class="border-2 border-slate-800 p-2 text-2xl font-black text-slate-900 waha-row-total" data-row="${idx}">0.00</td>
                 `;
                 tbody.appendChild(tr);
             });
-        }
+        };
 
         window.handleWahaKey = function(event, rowIdx) {
             if (event.key === 'Enter' || event.key === 'ArrowDown') {
                 event.preventDefault();
-                const current = document.querySelector(`.waha-count[data-row="${rowIdx}"]`);
-                if (current) {
-                    evaluateInput(current);
-                    calculateWaha();
-                    saveCurrentState();
-                }
+                evaluateInput(event.target);
+                calculateWaha();
+                saveCurrentState();
                 const next = document.querySelector(`.waha-count[data-row="${rowIdx + 1}"]`);
                 if (next) {
                     next.focus();
                     next.select();
                 } else {
-                    const firstGrid = document.querySelector('input[data-sys="bank"][data-col="0"][data-row="0"]');
-                    if (firstGrid) {
-                        firstGrid.focus({ preventScroll: true });
-                        firstGrid.select();
+                    const firstBankGrid = document.querySelector('input[data-sys="bank"][data-col="0"][data-row="0"]');
+                    if (firstBankGrid) {
+                        firstBankGrid.focus({ preventScroll: true });
+                        firstBankGrid.select();
                     }
                 }
             } else if (event.key === 'ArrowUp') {
                 event.preventDefault();
+                evaluateInput(event.target);
+                calculateWaha();
+                saveCurrentState();
                 const prev = document.querySelector(`.waha-count[data-row="${rowIdx - 1}"]`);
                 if (prev) {
                     prev.focus();
                     prev.select();
                 }
             }
-        }
+        };
 
         window.calculateWaha = function() {
             let total = 0;
             let totalSheets = 0;
-            DENOMINATIONS.forEach((denom, i) => {
-                const inp = document.querySelector(`.waha-count[data-row="${i}"]`);
-                const val = inp ? window.safeParseFloat(inp.value) : 0;
-                const rowSum = val * denom;
-                const cell = document.querySelector(`.waha-row-total[data-row="${i}"]`);
-                if (cell) cell.innerText = formatCur(rowSum);
-                total += rowSum;
-                totalSheets += val;
+            DENOMINATIONS.forEach((denom, idx) => {
+                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
+                const count = inp ? window.safeParseFloat(inp.value) : 0;
+                const rowVal = count * denom;
+                const totalCell = document.querySelector(`.waha-row-total[data-row="${idx}"]`);
+                if (totalCell) totalCell.innerText = formatCur(rowVal);
+                total += rowVal;
+                totalSheets += count;
             });
+            const totalSheetsEl = document.getElementById('waha-total-sheets');
+            if (totalSheetsEl) totalSheetsEl.innerText = Number(totalSheets).toLocaleString('en-US');
             const totalEl = document.getElementById('waha-total');
             if (totalEl) totalEl.innerText = formatCur(total);
-            const totalSheetsEl = document.getElementById('waha-total-sheets');
-            if (totalSheetsEl) totalSheetsEl.innerText = Math.round(totalSheets).toLocaleString('en-US');
-        }
+        };
 
         window.clearWahaStatement = function() {
             if (guardReadOnlyAction()) return;
             document.querySelectorAll('.waha-count').forEach(inp => inp.value = '');
             calculateWaha();
             saveCurrentState();
-            showToast('تم مسح خانات البيان', 'info');
-        }
+            showToast('تم مسح أرقام البيان', 'info');
+        };
 
-        // طباعة البيان على ورقة A5 مع إبراز الكلام تلقائياً عند قلة البيانات وضبطه عند كثرتها وبدون أي توقيع
+        // طباعة البيان (A5): يظهر التفقيط + اسم منفذ البيان بدون لقب فقط (بدون أي توقيع)
         window.printWahaStatement = function() {
-            calculateWaha();
-            const items = [];
+            const activeRows = [];
             let total = 0;
             let totalSheets = 0;
-
-            DENOMINATIONS.forEach((denom, i) => {
-                const inp = document.querySelector(`.waha-count[data-row="${i}"]`);
+            DENOMINATIONS.forEach(denom => {
+                const inp = document.querySelector(`.waha-count[data-denom="${denom}"]`);
                 const count = inp ? window.safeParseFloat(inp.value) : 0;
                 if (count > 0) {
-                    const rowTotal = count * denom;
-                    total += rowTotal;
+                    const rowVal = count * denom;
+                    total += rowVal;
                     totalSheets += count;
-                    items.push({ denom, count, rowTotal });
+                    activeRows.push({ denom, count, rowVal });
                 }
             });
 
-            if (items.length === 0) {
-                return showToast('برجاء إدخال عدد الورق في فئة واحدة على الأقل قبل الطباعة', 'error');
+            if (activeRows.length === 0) {
+                return showToast('برجاء إدخال عدد ورق النقدية لطباعة البيان', 'error');
             }
 
-            const n = items.length;
-            // ضبط متوازن ومعتدل لحجم الخط والهوامش بحيث لا يتضخم الكلام عند قلته وتظهر جميع البيانات بوضوح
-            let headerFont = 22;
-            let tableFont = 16;
-            let cellPadding = '6px 9px';
-            let totalFont = 18;
-            let sheetsFont = 16;
-            let marginTop = 10;
+            const sigInput = document.getElementById('waha-operator-signature');
+            const rawOperatorName = (sigInput && sigInput.value.trim()) ? sigInput.value.trim() : currentUser;
+            const cleanOperatorName = stripEmployeeTitle(rawOperatorName);
 
-            if (n <= 2) {
-                headerFont = 24;
-                tableFont = 18;
-                cellPadding = '8px 10px';
-                totalFont = 20;
-                sheetsFont = 18;
-                marginTop = 12;
-            } else if (n === 3) {
-                headerFont = 23;
-                tableFont = 17;
-                cellPadding = '7px 9px';
-                totalFont = 19;
-                sheetsFont = 17;
-                marginTop = 10;
-            } else if (n === 4) {
-                headerFont = 22;
-                tableFont = 16;
-                cellPadding = '6px 9px';
-                totalFont = 18;
-                sheetsFont = 16;
-                marginTop = 9;
-            } else if (n === 5) {
-                headerFont = 21;
-                tableFont = 15;
-                cellPadding = '5px 8px';
-                totalFont = 17;
-                sheetsFont = 15;
-                marginTop = 8;
-            } else {
-                headerFont = 20;
-                tableFont = 14;
-                cellPadding = '4px 7px';
-                totalFont = 16;
-                sheetsFont = 14;
-                marginTop = 6;
-            }
-
-            const printDateStr = new Date().toLocaleString('ar-EG');
             const titleEl = document.getElementById('print-main-title');
-            titleEl.innerText = 'البيان';
-            titleEl.style.fontSize = headerFont + 'px';
-            document.getElementById('print-date').innerText = `تاريخ الطباعة: ${printDateStr}`;
+            if (titleEl) titleEl.innerText = 'البيان';
             const wmEl = document.getElementById('print-watermark');
-            if (wmEl) wmEl.innerText = currentUser;
+            if (wmEl) wmEl.innerText = cleanOperatorName;
+
+            const printDateEl = document.getElementById('print-date');
+            if (printDateEl) {
+                printDateEl.innerText = `تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')} - ${new Date().toLocaleTimeString('ar-EG')}`;
+            }
 
             let rowsHtml = '';
-            items.forEach(it => {
+            activeRows.forEach(item => {
                 rowsHtml += `
                     <tr>
-                        <td style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900;">${it.denom} ج</td>
-                        <td style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900;">${Math.round(it.count).toLocaleString('en-US')}</td>
-                        <td style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900;">${formatCur(it.rowTotal)}</td>
+                        <td style="font-size: 20px; font-weight: 900; padding: 6px 8px;">${item.denom}</td>
+                        <td style="font-size: 20px; font-weight: 900; padding: 6px 8px;">${Number(item.count).toLocaleString('en-US')}</td>
+                        <td style="font-size: 20px; font-weight: 900; padding: 6px 8px;">${formatCur(item.rowVal)}</td>
                     </tr>
                 `;
             });
 
-            document.getElementById('print-content').innerHTML = `
-                <div style="margin-top:${marginTop}px;">
-                    <table class="print-table-ruled" style="width:100%;">
-                        <thead>
-                            <tr style="background:#f3f4f6 !important;">
-                                <th style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900; width:26%;">الفئة</th>
-                                <th style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900; width:32%;">عدد ورق النقدية</th>
-                                <th style="padding:${cellPadding}; font-size:${tableFont}px; font-weight:900;">المبلغ الإجمالي</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rowsHtml}</tbody>
-                        <tfoot>
-                            <tr style="background:#f8fafc !important;">
-                                <td style="padding:${cellPadding}; font-size:${sheetsFont}px; font-weight:900;">إجمالي الورق</td>
-                                <td style="padding:${cellPadding}; font-size:${sheetsFont}px; font-weight:900;">${Math.round(totalSheets).toLocaleString('en-US')}</td>
-                                <td style="padding:${cellPadding}; font-size:${sheetsFont}px; font-weight:900;">-</td>
-                            </tr>
-                            <tr style="background:#e5e7eb !important;">
-                                <td colspan="2" style="padding:${cellPadding}; font-size:${totalFont}px; font-weight:900; text-align:right;">الإجمالي النهائي:</td>
-                                <td style="padding:${cellPadding}; font-size:${totalFont}px; font-weight:900;">${formatCur(total)} ج.م</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                    <div style="margin-top:8px; text-align:center; font-size:${Math.max(12, Math.round(tableFont * 0.78))}px; font-weight:800; color:#111;">
-                        فقط وقدره: ${window.numberToArabicWords(total)} لا غير
-                    </div>
+            const tafqeetText = window.numberToArabicWords(total);
+
+            const html = `
+                <table class="print-table-ruled" style="margin-top: 10px; margin-bottom: 10px;">
+                    <thead>
+                        <tr style="background: #e5e7eb;">
+                            <th style="font-size: 18px; font-weight: 900; padding: 7px; width: 25%;">الفئة</th>
+                            <th style="font-size: 18px; font-weight: 900; padding: 7px; width: 35%;">عدد ورق النقدية</th>
+                            <th style="font-size: 18px; font-weight: 900; padding: 7px;">المبلغ الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                    <tfoot>
+                        <tr style="background: #f3f4f6;">
+                            <td style="font-size: 16px; font-weight: 900; padding: 5px 7px;">إجمالي الورق</td>
+                            <td style="font-size: 18px; font-weight: 900; padding: 5px 7px;">${Number(totalSheets).toLocaleString('en-US')}</td>
+                            <td style="font-size: 16px; font-weight: 900; padding: 5px 7px;">-</td>
+                        </tr>
+                        <tr style="background: #e5e7eb;">
+                            <td colspan="2" style="font-size: 20px; font-weight: 900; text-align: left; padding: 7px 12px;">الإجمالي الكلي:</td>
+                            <td style="font-size: 24px; font-weight: 900; padding: 7px;">${formatCur(total)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div style="border: 1.5px solid #000; padding: 9px 12px; margin-top: 8px; background: #fafafa; font-size: 15px; font-weight: 900; text-align: center; line-height: 1.7;">
+                    <div>فقط وقدره: ${tafqeetText} لا غير</div>
+                    <div style="margin-top: 4px; font-size: 14px; font-weight: 800; color: #111;">منفذ البيان: ${cleanOperatorName}</div>
                 </div>
             `;
 
-            const printArea = document.getElementById('print-area');
-            printArea.classList.remove('hidden');
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => printArea.classList.add('hidden'), 600);
-            }, 150);
-        }
+            document.getElementById('print-content').innerHTML = html;
+            window.print();
+        };
 
         window.calculateBank = function() {
             let total = 0;
             let totalSheets = 0;
             DENOMINATIONS.forEach((denom, i) => {
-                const countEl = document.querySelector(`input[data-sys="bank"][data-col="0"][data-row="${i}"]`);
-                const count = countEl ? window.safeParseFloat(countEl.value) : 0;
-                totalSheets += count;
+                const count = window.safeParseFloat(document.querySelector(`input[data-sys="bank"][data-col="0"][data-row="${i}"]`)?.value);
                 const val = count * denom;
-                const cell = document.querySelector(`#bank-grid .row-total[data-row="${i}"]`);
-                if (cell) cell.innerText = formatCur(val);
+                const rowTarget = document.querySelector(`#bank-grid .row-total[data-row="${i}"]`);
+                if (rowTarget) rowTarget.innerText = formatCur(val);
                 total += val;
+                totalSheets += count;
             });
             const col0El = document.getElementById('bank-col-0-total');
-            if (col0El) col0El.innerText = Math.round(totalSheets).toLocaleString('en-US');
+            if (col0El) col0El.innerText = Number(totalSheets).toLocaleString('en-US');
             document.getElementById('bank-total-value').innerText = formatCur(total);
         }
 
         window.submitBank = async function() {
             if (guardReadOnlyAction()) return;
-            if (document.activeElement && document.activeElement.classList.contains('grid-input')) {
-                evaluateInput(document.activeElement);
-                calculateBank();
-            }
-
-            const bankName = document.getElementById('selected-bank').value;
-            if(!bankName) return showToast('برجاء اختيار البنك المعتمد', 'error');
-
+            const bank = document.getElementById('selected-bank').value;
             const total = window.safeParseFloat(document.getElementById('bank-total-value').innerText);
-            if(total <= 0) return showToast('برجاء إدخال النقدية الموردة', 'error');
-
-            const statement = document.getElementById('bank-statement').value || 'توريد بنكي';
             
+            const deposits = Array.from(document.querySelectorAll('#bank-deposit-tbody tr')).map(tr => ({
+                bank: tr.querySelector('.dep-bank').value,
+                amount: tr.querySelector('.dep-amount').value,
+                owner: tr.querySelector('.dep-owner').value,
+                acc: tr.querySelector('.dep-acc').value,
+                depositor: tr.querySelector('.dep-depositor').value
+            })).filter(d => d.bank || d.amount || d.owner || d.acc || d.depositor);
+
+            if(!bank && deposits.length === 0) return showToast('برجاء اختيار البنك المعتمد أو إدخال تفاصيل إيداع', 'error');
+            if(total <= 0) return showToast('برجاء إدخال النقدية المسلمة', 'error');
+
             const details = {};
             DENOMINATIONS.forEach((denom, i) => {
                 const count = document.querySelector(`input[data-sys="bank"][data-col="0"][data-row="${i}"]`).value;
                 if(count) details[denom] = { count };
             });
 
-            const deposits = Array.from(document.querySelectorAll('#bank-deposit-tbody tr')).map(row => ({
-                bank: row.querySelector('.dep-bank')?.value || '',
-                amount: row.querySelector('.dep-amount')?.value || '',
-                owner: row.querySelector('.dep-owner')?.value || '',
-                acc: row.querySelector('.dep-acc')?.value || '',
-                depositor: row.querySelector('.dep-depositor')?.value || ''
-            })).filter(d => d.bank || d.amount || d.owner || d.acc || d.depositor);
+            const mainStmt = document.getElementById('bank-statement').value || 'توريد بنكي';
+            const displayBankName = bank ? `توريد: ${bank}` : 'توريد متعدد';
 
             await saveRecord({
                 type: 'bank',
-                typeName: `إيداع بنكي (${bankName})`,
+                typeName: displayBankName,
+                bankName: bank,
                 reqTotal: total,
                 countedTotal: total,
                 diff: 0,
                 details: details,
-                bankName: bankName,
                 deposits: deposits,
-                statement: statement
+                statement: mainStmt + (deposits.length > 0 ? ` (${deposits.length} إيداعات)` : '')
             });
 
             document.getElementById('bank-statement').value = '';
@@ -4717,83 +4587,80 @@
             document.getElementById('bank-deposit-tbody').innerHTML = '';
             addBankDepositRow();
             calculateBank();
-            clearSystemState('bank');
+            clearSystemState('bank'); 
             playChime();
             showToast('تم ترحيل بيان البنك بنجاح', 'success');
-            const mainContent = document.getElementById('main-content');
-            if(mainContent) mainContent.scrollTo({top: 0, behavior: 'smooth'});
         }
 
-        function initCurrencies() {
+        function initCurrencyGrid() {
             const tbody = document.getElementById('currency-grid');
-            tbody.innerHTML = '';
             CURRENCIES.forEach(cur => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="border border-gray-300 p-2 font-bold"><i class="fas ${cur.icon} text-violet-500 ml-2"></i>${cur.name}</td>
-                    <td class="border border-gray-300 p-1"><input type="number" step="0.01" class="cur-rate w-full text-center font-bold border border-gray-200 rounded p-1" value="${cur.rate}" data-id="${cur.id}" oninput="calculateCurrency()"></td>
-                    <td class="border border-gray-300 p-1"><input type="number" step="0.01" class="cur-amount w-full text-center font-bold bg-violet-50 text-violet-800 border border-gray-200 rounded p-1 text-lg" placeholder="0" data-id="${cur.id}" oninput="calculateCurrency()"></td>
-                    <td class="border border-gray-300 p-2 font-bold text-lg text-gray-800 cur-egp" data-id="${cur.id}">0.00</td>
+                    <td class="border border-gray-300 p-2 font-bold text-right"><i class="fas ${cur.icon} text-violet-500 ml-2"></i>${cur.name}</td>
+                    <td class="border border-gray-300 p-1"><input type="text" class="cur-rate w-full text-center font-bold border-b border-gray-300 focus:border-violet-500 outline-none text-xl" data-id="${cur.id}" value="${cur.rate}" onchange="calculateCurrency()"></td>
+                    <td class="border border-gray-300 p-1 col-loose"><input type="text" class="cur-amount w-full text-center font-bold bg-transparent outline-none text-xl" data-id="${cur.id}" placeholder="0" onblur="evaluateInput(this); calculateCurrency();"></td>
+                    <td class="border border-gray-300 p-2 font-bold text-violet-700 cur-eq text-xl" data-id="${cur.id}">0.00</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
         window.calculateCurrency = function() {
-            let totalEgp = 0;
+            let totalEGP = 0;
             CURRENCIES.forEach(cur => {
                 const rate = window.safeParseFloat(document.querySelector(`.cur-rate[data-id="${cur.id}"]`).value);
                 const amount = window.safeParseFloat(document.querySelector(`.cur-amount[data-id="${cur.id}"]`).value);
-                const egp = window.roundFraction(rate * amount);
-                document.querySelector(`.cur-egp[data-id="${cur.id}"]`).innerText = formatCur(egp);
-                totalEgp += egp;
+                const eq = window.roundFraction(rate * amount);
+                document.querySelector(`.cur-eq[data-id="${cur.id}"]`).innerText = formatCur(eq);
+                totalEGP += eq;
             });
-            document.getElementById('currency-total-egp').innerText = formatCur(totalEgp);
+            document.getElementById('currency-total-egp').innerText = formatCur(totalEGP);
         }
 
         window.transferCurrencyToWindow = async function() {
             if (guardReadOnlyAction()) return;
-            const totalEgp = window.safeParseFloat(document.getElementById('currency-total-egp').innerText);
-            if(totalEgp <= 0) return showToast('برجاء إدخال مبلغ أجنبي لتبديله', 'error');
+            const totalEGP = window.safeParseFloat(document.getElementById('currency-total-egp').innerText);
+            if(totalEGP <= 0) return showToast('برجاء إدخال مبالغ للتبديل أولاً', 'error');
 
             const statement = document.getElementById('currency-statement').value || 'استبدال عملة أجنبية';
-            
-            const convertedDetails = [];
+            const exchangedDetails = [];
             CURRENCIES.forEach(cur => {
-                const amount = window.safeParseFloat(document.querySelector(`.cur-amount[data-id="${cur.id}"]`).value);
+                const amt = window.safeParseFloat(document.querySelector(`.cur-amount[data-id="${cur.id}"]`).value);
                 const rate = window.safeParseFloat(document.querySelector(`.cur-rate[data-id="${cur.id}"]`).value);
-                if(amount > 0) convertedDetails.push(`${amount} ${cur.name} (بسعر ${rate})`);
+                if(amt > 0) exchangedDetails.push(`${amt} ${cur.name} بسعر ${rate}`);
             });
 
             await saveRecord({
                 type: 'currency',
-                typeName: 'صرف عملة أجنبية',
-                reqTotal: totalEgp,
-                countedTotal: totalEgp,
+                typeName: 'تحويل عملة',
+                reqTotal: totalEGP,
+                countedTotal: totalEGP,
                 diff: 0,
-                details: { info: convertedDetails },
-                statement: `${statement} - ${convertedDetails.join(' و ')}`
+                statement: `${statement} (${exchangedDetails.join(' | ')})`
             });
 
             switchTab('window');
             document.getElementById('invoice-container').innerHTML = '';
-            addInvoiceRow(totalEgp, `مقابل صرف عملة: ${convertedDetails.join(' + ')}`);
+            addInvoiceRow(Number(totalEGP).toLocaleString('en-US'), `صرف مقابل عملة: ${statement}`);
             calculateWindow();
             
             document.querySelectorAll('.cur-amount').forEach(el => el.value = '');
             document.getElementById('currency-statement').value = '';
             calculateCurrency();
             playChime();
-            showToast('تم تحويل العملية للشباك وجاهزة للعد والتسليم', 'success');
+            showToast('تم تحويل المبلغ لنظام الشباك وجاري تجهيز الفئات', 'success');
         }
 
-        async function saveRecord(data) {
-            if (guardReadOnlyAction()) return;
+        window.saveRecord = async function(data) {
+            if (isReadOnlySession) return;
+            const now = new Date();
             const record = {
-                serial: generateSerial(data.type),
-                timestamp: Date.now(),
-                dateStr: new Date().toLocaleString('ar-EG'),
-                operatorName: currentUser,
+                serial: window.generateSerial(data.type),
+                date: now.toLocaleDateString('ar-EG'),
+                time: now.toLocaleTimeString('ar-EG'),
+                timestamp: now.getTime(),
+                operator: currentUser,
                 ...data
             };
             records.unshift(record);
@@ -4802,190 +4669,131 @@
         }
 
         // ==========================================
-        // نظام السجل والتصفية بالتاريخ
+        // نظام فترة العرض + العرض المتدرج للسجل (سطر واحد راقٍ)
         // ==========================================
-        let registryPeriodMode = 'day';
-        let registryRangeStart = null;
-        let registryRangeEnd = null;
+        let registryPeriodMode = 'all';
+        let registryAnchorDate = new Date();
+        let registryDateFromTs = null;
+        let registryDateToTs = null;
         let registryDisplayLimit = 100;
+        let currentVisibleFilteredRecords = [];
 
-        function startOfDay(date) {
-            const d = new Date(date);
-            d.setHours(0, 0, 0, 0);
-            return d;
-        }
-        function endOfDay(date) {
-            const d = new Date(date);
-            d.setHours(23, 59, 59, 999);
-            return d;
-        }
-        function formatDateDDMMYYYY(date) {
-            const d = new Date(date);
+        function formatDateDDMMYYYY(d) {
             const dd = String(d.getDate()).padStart(2, '0');
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const yyyy = d.getFullYear();
             return `${dd}.${mm}.${yyyy}`;
         }
-        function parseManualDateInput(str) {
+
+        function parseDateDDMMYYYY(str) {
             if (!str) return null;
-            const clean = String(str).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-            let m = clean.match(/^(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{4})$/);
-            if (m) {
-                const day = parseInt(m[1], 10);
-                const month = parseInt(m[2], 10) - 1;
-                const year = parseInt(m[3], 10);
-                const d = new Date(year, month, day);
-                if (!isNaN(d.getTime()) && d.getFullYear() === year && d.getMonth() === month && d.getDate() === day) {
-                    return startOfDay(d);
-                }
-            }
-            m = clean.match(/^(\d{4})[\.\/\-](\d{1,2})[\.\/\-](\d{1,2})$/);
-            if (m) {
-                const year = parseInt(m[1], 10);
-                const month = parseInt(m[2], 10) - 1;
-                const day = parseInt(m[3], 10);
-                const d = new Date(year, month, day);
-                if (!isNaN(d.getTime()) && d.getFullYear() === year && d.getMonth() === month && d.getDate() === day) {
-                    return startOfDay(d);
-                }
-            }
-            return null;
+            const parts = str.trim().replace(/[\/\-]/g, '.').split('.');
+            if (parts.length !== 3) return null;
+            const d = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            const y = parseInt(parts[2], 10);
+            if (isNaN(d) || isNaN(m) || isNaN(y) || m < 1 || m > 12 || d < 1 || d > 31) return null;
+            return new Date(y, m - 1, d);
         }
 
-        function initRegistryPeriodControls() {
-            const today = new Date();
-            registryPeriodMode = 'day';
-            registryRangeStart = startOfDay(today);
-            registryRangeEnd = endOfDay(today);
-            registryDisplayLimit = 100;
-            updateRegistryPeriodUI();
+        function getStartOfDay(d) {
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
         }
 
-        function updateRegistryPeriodUI() {
-            const fromInp = document.getElementById('reg-date-from');
-            const toInp = document.getElementById('reg-date-to');
-            if (fromInp && toInp) {
-                if (registryPeriodMode === 'all' || !registryRangeStart || !registryRangeEnd) {
-                    fromInp.value = 'الكل';
-                    toInp.value = 'الكل';
-                } else {
-                    fromInp.value = formatDateDDMMYYYY(registryRangeStart);
-                    toInp.value = formatDateDDMMYYYY(registryRangeEnd);
-                }
-            }
-            const modes = ['day', 'week', 'month', 'all'];
+        function getEndOfDay(d) {
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+        }
+
+        function updatePeriodButtonsHighlight() {
+            const modes = ['all', 'day', 'week', 'month'];
             modes.forEach(m => {
                 const btn = document.getElementById(`btn-period-${m}`);
                 if (!btn) return;
-                if (m === 'all') {
-                    btn.className = (registryPeriodMode === 'all')
-                        ? 'text-[11px] bg-sky-600 text-white px-2 py-0.5 rounded font-bold transition-colors'
-                        : 'text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-0.5 rounded font-bold transition-colors';
+                if (m === registryPeriodMode) {
+                    btn.classList.add('bg-sky-200', 'border-sky-600', 'text-slate-950');
+                    btn.classList.remove('bg-white', 'bg-slate-200', 'border-gray-300');
                 } else {
-                    btn.className = (registryPeriodMode === m)
-                        ? 'flex-1 h-7 bg-sky-100 border border-sky-500 rounded font-bold text-xs text-sky-900 hover:bg-sky-200 transition-colors'
-                        : 'flex-1 h-7 bg-white border border-gray-300 rounded font-bold text-xs text-slate-900 hover:bg-sky-100 transition-colors';
+                    btn.classList.remove('bg-sky-200', 'border-sky-600', 'text-slate-950');
+                    btn.classList.add(m === 'all' ? 'bg-slate-200' : 'bg-white', 'border-gray-300');
                 }
             });
         }
 
-        window.applyManualRegistryDateRange = function() {
-            const fromEl = document.getElementById('reg-date-from');
-            const toEl = document.getElementById('reg-date-to');
-            if (!fromEl || !toEl) return;
+        function initRegistryPeriodControls() {
+            registryAnchorDate = new Date();
+            setRegistryPeriodMode('all', true);
+        }
 
-            const fromVal = fromEl.value.trim();
-            const toVal = toEl.value.trim();
-
-            if (fromVal === 'الكل' && toVal === 'الكل') {
-                window.setRegistryPeriodMode('all');
-                return;
-            }
-
-            const dFrom = parseManualDateInput(fromVal);
-            const dTo = parseManualDateInput(toVal || fromVal);
-
-            if (!dFrom) {
-                showToast('صيغة التاريخ غير صحيحة. اكتب التاريخ مثل: 30.11.2026', 'error');
-                updateRegistryPeriodUI();
-                return;
-            }
-
-            const startDate = dFrom;
-            const endDate = dTo || dFrom;
-
-            if (startDate.getTime() <= endDate.getTime()) {
-                registryRangeStart = startOfDay(startDate);
-                registryRangeEnd = endOfDay(endDate);
-            } else {
-                registryRangeStart = startOfDay(endDate);
-                registryRangeEnd = endOfDay(startDate);
-            }
-
-            registryPeriodMode = 'custom';
-            registryDisplayLimit = 100;
-            updateRegistryPeriodUI();
-            renderRegistry();
-            showToast(`تم عرض عمليات الفترة من ${formatDateDDMMYYYY(registryRangeStart)} إلى ${formatDateDDMMYYYY(registryRangeEnd)}`, 'info');
-        };
-
-        window.setRegistryPeriodMode = function(mode) {
-            const today = new Date();
+        window.setRegistryPeriodMode = function(mode, silent = false) {
             registryPeriodMode = mode;
             registryDisplayLimit = 100;
+            const fromInp = document.getElementById('reg-date-from');
+            const toInp = document.getElementById('reg-date-to');
+            const base = new Date(registryAnchorDate.getFullYear(), registryAnchorDate.getMonth(), registryAnchorDate.getDate());
 
-            if (mode === 'day') {
-                registryRangeStart = startOfDay(today);
-                registryRangeEnd = endOfDay(today);
+            if (mode === 'all') {
+                registryDateFromTs = null;
+                registryDateToTs = null;
+                if (fromInp) fromInp.value = formatDateDDMMYYYY(base);
+                if (toInp) toInp.value = formatDateDDMMYYYY(base);
+            } else if (mode === 'day') {
+                registryDateFromTs = getStartOfDay(base);
+                registryDateToTs = getEndOfDay(base);
+                if (fromInp) fromInp.value = formatDateDDMMYYYY(base);
+                if (toInp) toInp.value = formatDateDDMMYYYY(base);
             } else if (mode === 'week') {
-                const d = startOfDay(today);
-                const dayOfWeek = d.getDay();
-                const diffToSat = (dayOfWeek + 1) % 7;
-                const sat = new Date(d);
-                sat.setDate(d.getDate() - diffToSat);
-                const fri = new Date(sat);
-                fri.setDate(sat.getDate() + 6);
-                registryRangeStart = startOfDay(sat);
-                registryRangeEnd = endOfDay(fri);
+                const dayIdx = (base.getDay() + 1) % 7;
+                const weekStart = new Date(base);
+                weekStart.setDate(base.getDate() - dayIdx);
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6);
+                registryDateFromTs = getStartOfDay(weekStart);
+                registryDateToTs = getEndOfDay(weekEnd);
+                if (fromInp) fromInp.value = formatDateDDMMYYYY(weekStart);
+                if (toInp) toInp.value = formatDateDDMMYYYY(weekEnd);
             } else if (mode === 'month') {
-                const first = new Date(today.getFullYear(), today.getMonth(), 1);
-                const last = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-                registryRangeStart = startOfDay(first);
-                registryRangeEnd = endOfDay(last);
-            } else {
-                registryRangeStart = null;
-                registryRangeEnd = null;
+                const monthStart = new Date(base.getFullYear(), base.getMonth(), 1);
+                const monthEnd = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+                registryDateFromTs = getStartOfDay(monthStart);
+                registryDateToTs = getEndOfDay(monthEnd);
+                if (fromInp) fromInp.value = formatDateDDMMYYYY(monthStart);
+                if (toInp) toInp.value = formatDateDDMMYYYY(monthEnd);
             }
-            updateRegistryPeriodUI();
-            renderRegistry();
+
+            updatePeriodButtonsHighlight();
+            if (!silent) renderRegistry();
         };
 
-        window.navigateRegistryPeriod = function(unit, direction) {
-            let baseStart = registryRangeStart ? new Date(registryRangeStart) : startOfDay(new Date());
-            registryPeriodMode = unit;
-            registryDisplayLimit = 100;
-
+        window.navigateRegistryPeriod = function(unit, dir) {
             if (unit === 'day') {
-                baseStart.setDate(baseStart.getDate() + direction);
-                registryRangeStart = startOfDay(baseStart);
-                registryRangeEnd = endOfDay(baseStart);
+                registryAnchorDate.setDate(registryAnchorDate.getDate() + dir);
+                setRegistryPeriodMode('day');
             } else if (unit === 'week') {
-                const d = startOfDay(baseStart);
-                const dayOfWeek = d.getDay();
-                const diffToSat = (dayOfWeek + 1) % 7;
-                const sat = new Date(d);
-                sat.setDate(d.getDate() - diffToSat + (direction * 7));
-                const fri = new Date(sat);
-                fri.setDate(sat.getDate() + 6);
-                registryRangeStart = startOfDay(sat);
-                registryRangeEnd = endOfDay(fri);
+                registryAnchorDate.setDate(registryAnchorDate.getDate() + (7 * dir));
+                setRegistryPeriodMode('week');
             } else if (unit === 'month') {
-                const targetMonth = new Date(baseStart.getFullYear(), baseStart.getMonth() + direction, 1);
-                const last = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0);
-                registryRangeStart = startOfDay(targetMonth);
-                registryRangeEnd = endOfDay(last);
+                registryAnchorDate.setMonth(registryAnchorDate.getMonth() + dir);
+                setRegistryPeriodMode('month');
             }
-            updateRegistryPeriodUI();
+        };
+
+        window.applyManualRegistryDateRange = function() {
+            const fromStr = document.getElementById('reg-date-from')?.value;
+            const toStr = document.getElementById('reg-date-to')?.value;
+            const dFrom = parseDateDDMMYYYY(fromStr);
+            const dTo = parseDateDDMMYYYY(toStr);
+            if (!dFrom || !dTo) {
+                showToast('صيغة التاريخ يجب أن تكون: DD.MM.YYYY (مثال: 30.11.2026)', 'error');
+                return;
+            }
+            const startD = dFrom <= dTo ? dFrom : dTo;
+            const endD = dFrom <= dTo ? dTo : dFrom;
+            registryAnchorDate = new Date(startD);
+            registryDateFromTs = getStartOfDay(startD);
+            registryDateToTs = getEndOfDay(endD);
+            registryPeriodMode = 'custom';
+            registryDisplayLimit = 100;
+            updatePeriodButtonsHighlight();
             renderRegistry();
         };
 
@@ -5000,604 +4808,597 @@
         };
 
         window.loadAllRegistryRows = function() {
-            registryDisplayLimit = 9999999;
+            registryDisplayLimit = 999999;
             renderRegistry();
         };
 
-        function getFilteredRegistryRecords() {
-            const filter = document.getElementById('registry-filter')?.value || 'all';
-            const startMs = registryRangeStart ? registryRangeStart.getTime() : null;
-            const endMs = registryRangeEnd ? registryRangeEnd.getTime() : null;
-
-            return records.filter(r => {
-                if (filter !== 'all' && r.type !== filter) return false;
-                if (startMs !== null && endMs !== null) {
-                    const ts = r.timestamp || 0;
-                    if (ts < startMs || ts > endMs) return false;
+        function updateSelectedRecordsCounter() {
+            const cntEl = document.getElementById('selected-records-count');
+            if (cntEl) cntEl.innerText = selectedRecordSerials.size;
+            const master = document.getElementById('registry-master-checkbox');
+            if (master) {
+                if (currentVisibleFilteredRecords.length === 0) {
+                    master.checked = false;
+                } else {
+                    const allChecked = currentVisibleFilteredRecords.every(r => selectedRecordSerials.has(r.serial));
+                    master.checked = allChecked;
                 }
-                return true;
-            });
-        }
-
-        function updateSelectedRegistryCountUI() {
-            const countEl = document.getElementById('selected-records-count');
-            if (countEl) countEl.innerText = selectedRecordSerials.size;
-            const masterCb = document.getElementById('registry-master-checkbox');
-            const visible = getFilteredRegistryRecords().slice(0, registryDisplayLimit);
-            if (masterCb) {
-                masterCb.checked = visible.length > 0 && visible.every(r => selectedRecordSerials.has(r.serial));
             }
         }
 
-        window.toggleRecordSelection = function(serial, checked) {
-            if (checked) selectedRecordSerials.add(serial);
-            else selectedRecordSerials.delete(serial);
-            updateSelectedRegistryCountUI();
+        window.toggleRecordSelection = function(serial, checkboxEl) {
+            if (checkboxEl.checked) {
+                selectedRecordSerials.add(serial);
+            } else {
+                selectedRecordSerials.delete(serial);
+            }
+            updateSelectedRecordsCounter();
         };
 
-        window.toggleMasterCheckbox = function(masterCb) {
-            const visible = getFilteredRegistryRecords().slice(0, registryDisplayLimit);
-            visible.forEach(r => {
-                if (masterCb.checked) selectedRecordSerials.add(r.serial);
-                else selectedRecordSerials.delete(r.serial);
-            });
+        window.toggleMasterCheckbox = function(masterEl) {
+            if (masterEl.checked) {
+                currentVisibleFilteredRecords.forEach(r => selectedRecordSerials.add(r.serial));
+            } else {
+                currentVisibleFilteredRecords.forEach(r => selectedRecordSerials.delete(r.serial));
+            }
             renderRegistry();
         };
 
         window.toggleSelectAllVisible = function() {
-            const visible = getFilteredRegistryRecords();
-            const allSelected = visible.length > 0 && visible.every(r => selectedRecordSerials.has(r.serial));
-            visible.forEach(r => {
-                if (allSelected) selectedRecordSerials.delete(r.serial);
-                else selectedRecordSerials.add(r.serial);
-            });
+            if (currentVisibleFilteredRecords.length === 0) {
+                return showToast('لا توجد عمليات معروضة لتحديدها', 'info');
+            }
+            const allSelected = currentVisibleFilteredRecords.every(r => selectedRecordSerials.has(r.serial));
+            if (allSelected) {
+                currentVisibleFilteredRecords.forEach(r => selectedRecordSerials.delete(r.serial));
+            } else {
+                currentVisibleFilteredRecords.forEach(r => selectedRecordSerials.add(r.serial));
+            }
             renderRegistry();
         };
 
-        window.deleteSelectedRecords = function() {
+        window.deleteSelectedRecords = async function() {
             if (guardReadOnlyAction()) return;
             if (selectedRecordSerials.size === 0) {
                 return showToast('برجاء تحديد عملية واحدة على الأقل للحذف', 'info');
             }
             const count = selectedRecordSerials.size;
-            showCustomConfirm(`هل أنت متأكد من حذف عدد (${count}) عملية محددة نهائياً من السجل؟`, async (confirmed) => {
+            showCustomConfirm(`هل أنت متأكد من حذف (${count}) عملية محددة نهائياً من السجل؟`, async (confirmed) => {
                 if (confirmed) {
                     records = records.filter(r => !selectedRecordSerials.has(r.serial));
                     selectedRecordSerials.clear();
                     await saveRecordsToStorage();
                     renderRegistry();
-                    showToast(`تم حذف (${count}) عملية بنجاح`, 'success');
+                    showToast(`تم حذف (${count}) عملية من السجل بنجاح`, 'success');
                 }
             });
         };
 
+        function getRecordNumericTimestamp(rec) {
+            if (rec.timestamp && !isNaN(rec.timestamp)) return rec.timestamp;
+            return null;
+        }
+
         window.renderRegistry = function() {
             const tbody = document.getElementById('registry-table-body');
-            if (!tbody) return;
+            const filter = document.getElementById('registry-filter').value;
             tbody.innerHTML = '';
 
-            const totalAllEl = document.getElementById('registry-total-all-count');
+            const allFiltered = records.filter(rec => {
+                if (filter !== 'all' && rec.type !== filter) return false;
+                if (registryDateFromTs !== null && registryDateToTs !== null) {
+                    const ts = getRecordNumericTimestamp(rec);
+                    if (ts !== null && (ts < registryDateFromTs || ts > registryDateToTs)) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            const totalAllCountEl = document.getElementById('registry-total-all-count');
             const periodCountEl = document.getElementById('registry-period-count');
             const periodSumEl = document.getElementById('registry-period-sum');
+            if (totalAllCountEl) totalAllCountEl.innerText = records.length.toLocaleString('en-US');
+            if (periodCountEl) periodCountEl.innerText = allFiltered.length.toLocaleString('en-US');
+            const sumVal = allFiltered.reduce((acc, r) => acc + window.safeParseFloat(r.countedTotal), 0);
+            if (periodSumEl) periodSumEl.innerText = formatCur(sumVal);
+
+            const visibleSlice = allFiltered.slice(0, registryDisplayLimit);
+            currentVisibleFilteredRecords = visibleSlice;
+
             const pagBar = document.getElementById('registry-pagination-bar');
-            const showInfo = document.getElementById('registry-showing-info');
-
-            const filtered = getFilteredRegistryRecords();
-            const periodSum = filtered.reduce((sum, r) => sum + window.safeParseFloat(r.countedTotal), 0);
-
-            if (totalAllEl) totalAllEl.innerText = records.length.toLocaleString('en-US');
-            if (periodCountEl) periodCountEl.innerText = filtered.length.toLocaleString('en-US');
-            if (periodSumEl) periodSumEl.innerText = formatCur(periodSum);
-
-            const toRender = filtered.slice(0, registryDisplayLimit);
-
-            if (filtered.length === 0) {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `<td colspan="8" class="p-8 text-center text-gray-500 font-bold text-lg">لا توجد عمليات مسجلة في هذه الفترة المحددة</td>`;
-                tbody.appendChild(tr);
+            const showingInfo = document.getElementById('registry-showing-info');
+            if (allFiltered.length > visibleSlice.length) {
+                if (pagBar) pagBar.classList.remove('hidden');
+                if (showingInfo) showingInfo.innerText = `يتم عرض ${visibleSlice.length} من أصل ${allFiltered.length} عملية في هذه الفترة.`;
+            } else {
                 if (pagBar) pagBar.classList.add('hidden');
-                updateSelectedRegistryCountUI();
+            }
+
+            if (visibleSlice.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-gray-500 font-bold text-base">لا توجد عمليات مسجلة في هذه الفترة المختارة.</td></tr>`;
+                updateSelectedRecordsCounter();
                 return;
             }
 
-            toRender.forEach(r => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-blue-50/70 transition-colors border-b border-slate-200';
-                let statusBadge = '<span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-black border border-green-300">مطابق</span>';
-                if(r.diff > 0) statusBadge = `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-black border border-blue-300">زيادة ${formatCur(r.diff)}</span>`;
-                else if(r.diff < 0) statusBadge = `<span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-black border border-red-300">عجز ${formatCur(Math.abs(r.diff))}</span>`;
-                
-                const isChecked = selectedRecordSerials.has(r.serial);
-                const deleteBtnHtml = isReadOnlySession ? '' : `<button onclick="deleteRecord('${r.serial}')" class="bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200" title="حذف السجل"><i class="fas fa-trash"></i></button>`;
+            visibleSlice.forEach((rec, idx) => {
+                const isChecked = selectedRecordSerials.has(rec.serial) ? 'checked' : '';
+                let badgeClass = 'bg-slate-100 text-slate-800 border-slate-300';
+                if (rec.type === 'window') badgeClass = 'bg-blue-50 text-blue-800 border-blue-200';
+                else if (rec.type === 'inventory') badgeClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+                else if (rec.type === 'bank') badgeClass = 'bg-teal-50 text-teal-800 border-teal-200';
+                else if (rec.type === 'currency') badgeClass = 'bg-violet-50 text-violet-800 border-violet-200';
 
+                let diffBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs">مطابق</span>';
+                if (rec.diff > 0) diffBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-extrabold text-xs">زيادة ${formatCur(rec.diff)}</span>`;
+                else if (rec.diff < 0) diffBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-extrabold text-xs">عجز ${formatCur(Math.abs(rec.diff))}</span>`;
+
+                const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+
+                const tr = document.createElement('tr');
+                tr.className = `${rowBg} hover:bg-amber-50/70 transition-colors`;
                 tr.innerHTML = `
-                    <td class="p-3.5 border-l border-slate-200">
-                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRecordSelection('${r.serial}', this.checked)" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                    <td class="border-l border-slate-200 px-3 py-2.5">
+                        <input type="checkbox" ${isChecked} onchange="toggleRecordSelection('${rec.serial}', this)" class="w-4 h-4 accent-blue-600 cursor-pointer">
                     </td>
-                    <td class="p-3.5 border-l border-slate-200 font-mono text-sm md:text-base text-slate-900 font-extrabold">${r.serial}</td>
-                    <td class="p-3.5 border-l border-slate-200 text-sm md:text-base text-slate-700 font-bold">${r.dateStr}</td>
-                    <td class="p-3.5 border-l border-slate-200 font-black text-base text-slate-900">${r.typeName}</td>
-                    <td class="p-3.5 border-l border-slate-200 text-sm md:text-base font-bold text-slate-800 max-w-xs truncate" title="${r.statement}">${r.statement}</td>
-                    <td class="p-3.5 border-l border-slate-200 font-black text-lg md:text-xl text-emerald-700">${formatCur(r.countedTotal)}</td>
-                    <td class="p-3.5 border-l border-slate-200">${statusBadge}</td>
-                    <td class="p-3.5 flex gap-2 justify-center">
-                        <button onclick="viewRecord('${r.serial}')" class="bg-blue-100 text-blue-700 p-2 rounded-lg hover:bg-blue-200" title="عرض وتعديل"><i class="fas fa-eye"></i></button>
-                        <button onclick="printRecord('${r.serial}')" class="bg-slate-200 text-slate-800 p-2 rounded-lg hover:bg-slate-300" title="طباعة السند"><i class="fas fa-print"></i></button>
-                        ${deleteBtnHtml}
+                    <td class="border-l border-slate-200 px-3 py-2.5 font-mono font-bold text-slate-700 text-xs">${rec.serial}</td>
+                    <td class="border-l border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600">${rec.date} <span class="text-slate-400 mx-1">|</span> ${rec.time}</td>
+                    <td class="border-l border-slate-200 px-3 py-2.5">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-xs font-extrabold ${badgeClass}">${rec.typeName}</span>
+                    </td>
+                    <td class="border-l border-slate-200 px-3 py-2.5 text-right text-xs font-bold text-slate-800 max-w-[280px] truncate" title="${(rec.statement || '').replace(/"/g, '&quot;')}">${rec.statement || '-'}</td>
+                    <td class="border-l border-slate-200 px-3 py-2.5 font-black text-emerald-700 text-sm">${formatCur(rec.countedTotal)}</td>
+                    <td class="border-l border-slate-200 px-3 py-2.5">${diffBadge}</td>
+                    <td class="px-3 py-2.5">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="viewRecordDetails('${rec.serial}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg font-bold text-xs shadow-sm transition-colors" title="عرض التفاصيل"><i class="fas fa-eye"></i></button>
+                            <button onclick="printRecord('${rec.serial}')" class="bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1 rounded-lg font-bold text-xs shadow-sm transition-colors" title="طباعة السند"><i class="fas fa-print"></i></button>
+                            ${!isReadOnlySession ? `<button onclick="deleteSingleRecord('${rec.serial}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold text-xs shadow-sm transition-colors" title="حذف"><i class="fas fa-trash"></i></button>` : ''}
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            if (pagBar && showInfo) {
-                if (filtered.length > toRender.length) {
-                    pagBar.classList.remove('hidden');
-                    showInfo.innerText = `تم عرض ${toRender.length} عملية من أصل ${filtered.length} عملية في هذه الفترة`;
-                } else {
-                    pagBar.classList.add('hidden');
-                }
-            }
-
-            updateSelectedRegistryCountUI();
+            updateSelectedRecordsCounter();
         }
 
-        window.deleteRecord = function(serial) {
+        window.deleteSingleRecord = function(serial) {
             if (guardReadOnlyAction()) return;
-            showCustomConfirm("هل أنت متأكد من حذف هذا السجل نهائياً؟", async (confirmed) => {
+            showCustomConfirm("هل أنت متأكد من حذف هذه المعاملة نهائياً؟", async (confirmed) => {
                 if (confirmed) {
                     records = records.filter(r => r.serial !== serial);
                     selectedRecordSerials.delete(serial);
                     await saveRecordsToStorage();
                     renderRegistry();
-                    document.getElementById('view-record-modal').classList.add('hidden');
-                    showToast("تم حذف السجل بنجاح", "success");
+                    showToast("تم حذف المعاملة من السجل", "success");
                 }
             });
         }
 
-        // نافذة تفاصيل ومراجعة المعاملة بالشكل القديم المعتمد تماماً (مطابقة للصورة الأولى)
-        window.viewRecord = function(serial) {
-            const r = records.find(x => x.serial === serial);
-            if(!r) return;
+        window.viewRecordDetails = function(serial) {
+            const rec = records.find(r => r.serial === serial);
+            if (!rec) return;
 
-            let diffBadge = `<span class="text-green-600 font-black">مطابق تماماً</span>`;
-            if(r.diff > 0) diffBadge = `<span class="text-blue-600 font-black">زيادة (${formatCur(r.diff)})</span>`;
-            else if(r.diff < 0) diffBadge = `<span class="text-red-600 font-black">عجز (${formatCur(Math.abs(r.diff))})</span>`;
+            const reqVal = window.safeParseFloat(rec.reqTotal !== undefined ? rec.reqTotal : rec.bookBalance);
+            const countedVal = window.safeParseFloat(rec.countedTotal);
+            const diffVal = window.roundFraction(rec.diff !== undefined ? rec.diff : (countedVal - reqVal));
 
-            let html = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
-                    <div class="flex justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-100 shadow-sm">
-                        <span class="font-bold text-slate-600">رقم المسلسل:</span>
-                        <span class="font-mono text-blue-700 font-extrabold">${r.serial}</span>
-                    </div>
-                    <div class="flex justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-100 shadow-sm">
-                        <span class="font-bold text-slate-600">التاريخ والوقت:</span>
-                        <span class="font-bold text-slate-800">${r.dateStr}</span>
-                    </div>
-                    <div class="flex justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-100 shadow-sm">
-                        <span class="font-bold text-slate-600">نوع المعاملة:</span>
-                        <span class="font-black text-slate-900">${r.typeName}</span>
-                    </div>
-                    <div class="flex justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-100 shadow-sm">
-                        <span class="font-bold text-slate-600">القيمة الإجمالية:</span>
-                        <span class="font-black text-emerald-600 text-lg">${formatCur(r.countedTotal)} ج.م</span>
-                    </div>
-                    <div class="md:col-span-2 flex justify-between items-center bg-blue-50/70 p-2.5 px-3 rounded-lg border border-blue-200">
-                        <span class="font-bold text-blue-900">منفذ المعاملة:</span>
-                        <span class="font-black text-blue-900">${r.operatorName || currentUser}</span>
-                    </div>
-                    ${(r.queueNumber || r.customerPhone) ? `
-                    <div class="md:col-span-2 flex flex-wrap justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-200">
-                        <div class="flex items-center gap-2"><span class="font-bold text-slate-600">رقم الدور:</span><span class="font-mono font-black text-slate-900">${r.queueNumber || '-'}</span></div>
-                        <div class="flex items-center gap-2"><span class="font-bold text-slate-600">رقم هاتف العميل:</span><span class="font-mono font-black text-slate-900">${r.customerPhone || '-'}</span></div>
-                    </div>` : ''}
-                    <div class="md:col-span-2 bg-white p-2.5 px-3 rounded-lg border border-slate-200">
-                        <span class="font-bold text-slate-600 ml-2">البيان:</span>
-                        <span class="font-bold text-slate-800">${r.statement}</span>
-                    </div>
-                    <div class="md:col-span-2 flex justify-between items-center bg-white p-2.5 px-3 rounded-lg border border-slate-200">
-                        <span class="font-bold text-slate-600">الحالة / الفارق:</span>
-                        <span>${diffBadge}</span>
-                    </div>
-                </div>
-            `;
+            let statusHtml = `<span class="text-emerald-600 font-black">مطابق</span>`;
+            if (diffVal > 0) statusHtml = `<span class="text-blue-600 font-black">زيادة (${formatCur(diffVal)})</span>`;
+            else if (diffVal < 0) statusHtml = `<span class="text-red-600 font-black">عجز (${formatCur(Math.abs(diffVal))})</span>`;
 
-            if (r.type === 'window' || r.type === 'inventory') {
-                const denomKeys = Object.keys(r.details || {}).sort((a,b) => Number(b) - Number(a));
-                if (denomKeys.length > 0) {
-                    html += `
-                        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                            <div class="bg-slate-100 p-2.5 px-4 font-black text-slate-800 border-b border-slate-200 flex items-center gap-2">
-                                <i class="fas fa-table text-blue-600"></i> تفاصيل الفئات المحسوبة للعد:
-                            </div>
-                            <table class="w-full text-center border-collapse text-sm">
-                                <thead>
-                                    <tr class="bg-slate-800 text-white font-bold">
-                                        <th class="p-2.5 border border-slate-700 w-24">الفئة</th>
-                                        <th class="p-2.5 border border-slate-700">فراكشن / باكو / رزمة</th>
-                                        <th class="p-2.5 border border-slate-700 w-40">إجمالي الفئة</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                    `;
-                    let sumDetails = 0;
-                    denomKeys.forEach(denom => {
-                        const d = r.details[denom];
-                        const lVal = window.safeParseFloat(d.loose);
-                        const pVal = window.safeParseFloat(d.pack);
-                        const bVal = window.safeParseFloat(d.bundle);
-                        const rowSum = lVal + pVal + bVal;
-                        sumDetails += rowSum;
-                        html += `
-                            <tr class="border-b border-slate-200 bg-white hover:bg-slate-50">
-                                <td class="p-2.5 border-l border-slate-200 font-black text-slate-900">${denom} ج</td>
-                                <td class="p-2.5 border-l border-slate-200 font-bold text-slate-700">${d.loose || 0} / ${d.pack || 0} / ${d.bundle || 0}</td>
-                                <td class="p-2.5 font-black text-blue-700">${formatCur(rowSum)}</td>
+            const safeDate = (rec.date && rec.date !== 'undefined') ? rec.date : '';
+            const safeTime = (rec.time && rec.time !== 'undefined') ? rec.time : '';
+            const dateTimeStr = (safeDate && safeTime) ? `${safeDate} - ${safeTime}` : (safeDate || new Date(rec.timestamp || Date.now()).toLocaleString('ar-EG'));
+            const stmtText = rec.statement || (rec.type === 'inventory' ? 'عملية جرد دورية' : '-');
+
+            let detailsTableHtml = '';
+            if (rec.details && Object.keys(rec.details).length > 0) {
+                let rowsHtml = '';
+                DENOMINATIONS.forEach(denom => {
+                    const row = rec.details[denom];
+                    if (!row) return;
+                    const parts = [];
+                    let rowSum = 0;
+                    if (rec.type === 'bank' && row.count !== undefined && row.count !== '') {
+                        const cnt = window.safeParseFloat(row.count);
+                        if (cnt > 0) {
+                            parts.push(`عدد: ${Number(cnt).toLocaleString('en-US')}`);
+                            rowSum = cnt * denom;
+                        }
+                    } else {
+                        const lVal = window.safeParseFloat(row.loose);
+                        const pVal = window.safeParseFloat(row.pack);
+                        const bVal = window.safeParseFloat(row.bundle);
+                        if (row.loose && lVal > 0) { parts.push(`ف: ${Number(lVal).toLocaleString('en-US')}`); rowSum += lVal; }
+                        if (row.pack && pVal > 0) { parts.push(`ب: ${Number(pVal).toLocaleString('en-US')}`); rowSum += pVal; }
+                        if (row.bundle && bVal > 0) { parts.push(`ر: ${Number(bVal).toLocaleString('en-US')}`); rowSum += bVal; }
+                    }
+                    if (parts.length > 0 || rowSum > 0) {
+                        rowsHtml += `
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-2 font-black text-slate-900">${denom}</td>
+                                <td class="border border-slate-200 p-2 text-slate-700 font-bold text-sm">${parts.join(' | ')}</td>
+                                <td class="border border-slate-200 p-2 font-black text-emerald-700">${formatCur(rowSum)}</td>
                             </tr>
                         `;
-                    });
-                    html += `
-                                </tbody>
-                                <tfoot>
-                                    <tr class="bg-slate-100 font-black text-slate-900">
-                                        <td colspan="2" class="p-2.5 text-right border-t-2 border-slate-300">الإجمالي المحتسب:</td>
-                                        <td class="p-2.5 text-emerald-700 text-base border-t-2 border-slate-300">${formatCur(sumDetails)}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                    }
+                });
+
+                if (rowsHtml) {
+                    detailsTableHtml = `
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <div class="font-black text-slate-800 text-sm mb-3 text-right">تفاصيل الفئات المحسوبة للعد:</div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center border-collapse border border-slate-200 text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-800 font-black">
+                                            <th class="border border-slate-200 p-2.5 w-24">الفئة</th>
+                                            <th class="border border-slate-200 p-2.5">فراكشن / باكو / رزمة</th>
+                                            <th class="border border-slate-200 p-2.5 w-40">إجمالي الفئة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rowsHtml}</tbody>
+                                </table>
+                            </div>
                         </div>
                     `;
                 }
-            } else if (r.type === 'bank') {
-                const denomKeys = Object.keys(r.details || {}).sort((a,b) => Number(b) - Number(a));
-                if (denomKeys.length > 0) {
-                    html += `
-                        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                            <div class="bg-slate-100 p-2.5 px-4 font-black text-slate-800 border-b border-slate-200">تفاصيل النقدية الموردة:</div>
-                            <table class="w-full text-center border-collapse text-sm">
-                                <thead>
-                                    <tr class="bg-slate-800 text-white font-bold">
-                                        <th class="p-2.5 border border-slate-700">الفئة</th>
-                                        <th class="p-2.5 border border-slate-700">عدد الورق</th>
-                                        <th class="p-2.5 border border-slate-700">الإجمالي</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                    `;
-                    denomKeys.forEach(denom => {
-                        const cVal = window.safeParseFloat(r.details[denom].count);
-                        html += `
-                            <tr class="border-b border-slate-200 bg-white">
-                                <td class="p-2.5 font-black">${denom} ج</td>
-                                <td class="p-2.5 font-bold">${cVal}</td>
-                                <td class="p-2.5 font-black text-teal-700">${formatCur(cVal * Number(denom))}</td>
-                            </tr>
-                        `;
-                    });
-                    html += `</tbody></table></div>`;
-                }
             }
 
-            document.getElementById('view-record-content').innerHTML = html;
-            document.getElementById('btn-print-modal').onclick = () => printRecord(r.serial);
-            const delBtn = document.getElementById('btn-delete-modal');
-            const editBtn = document.getElementById('btn-edit-modal');
-            if (isReadOnlySession) {
-                if (delBtn) delBtn.classList.add('hidden');
-                if (editBtn) editBtn.classList.add('hidden');
-            } else {
-                if (delBtn) {
-                    delBtn.classList.remove('hidden');
-                    delBtn.onclick = () => deleteRecord(r.serial);
-                }
-                if (editBtn) {
-                    editBtn.classList.remove('hidden');
-                    editBtn.onclick = () => editRecord(r.serial);
-                }
-            }
-            document.getElementById('view-record-modal').classList.remove('hidden');
-        }
-
-        window.editRecord = function(serial) {
-            if (guardReadOnlyAction()) return;
-            const r = records.find(x => x.serial === serial);
-            if(!r) return;
-
-            document.getElementById('view-record-modal').classList.add('hidden');
-            if(r.type === 'window') {
-                switchTab('window');
-                document.getElementById('invoice-container').innerHTML = '';
-                (r.invoices || []).forEach(inv => addInvoiceRow(inv.amount, inv.statement));
-                document.getElementById('window-queue-input').value = r.queueNumber || '';
-                document.getElementById('window-customer-input').value = r.customerPhone || '';
-                document.querySelectorAll('input[data-sys="window"]').forEach(el => el.value = '');
-                DENOMINATIONS.forEach((denom, i) => {
-                    if(r.details && r.details[denom]) {
-                        const l = document.querySelector(`input[data-sys="window"][data-col="0"][data-row="${i}"]`);
-                        const p = document.querySelector(`input[data-sys="window"][data-col="1"][data-row="${i}"]`);
-                        const b = document.querySelector(`input[data-sys="window"][data-col="2"][data-row="${i}"]`);
-                        if(l) l.value = r.details[denom].loose || '';
-                        if(p) p.value = r.details[denom].pack || '';
-                        if(b) b.value = r.details[denom].bundle || '';
-                    }
-                });
-                calculateWindow();
-                saveCurrentState();
-                showToast('تم استرجاع بيانات المعاملة للشباك للتعديل', 'info');
-            } else if(r.type === 'inventory') {
-                switchTab('inventory');
-                document.getElementById('inv-book-balance').value = r.bookBalance || '';
-                document.querySelectorAll('input[data-sys="inventory"]').forEach(el => el.value = '');
-                DENOMINATIONS.forEach((denom, i) => {
-                    if(r.details && r.details[denom]) {
-                        const l = document.querySelector(`input[data-sys="inventory"][data-col="0"][data-row="${i}"]`);
-                        const p = document.querySelector(`input[data-sys="inventory"][data-col="1"][data-row="${i}"]`);
-                        const b = document.querySelector(`input[data-sys="inventory"][data-col="2"][data-row="${i}"]`);
-                        if(l) l.value = r.details[denom].loose || '';
-                        if(p) p.value = r.details[denom].pack || '';
-                        if(b) b.value = r.details[denom].bundle || '';
-                    }
-                });
-                calculateInventory();
-                saveCurrentState();
-                showToast('تم استرجاع بيانات الجرد للتعديل', 'info');
-            } else if(r.type === 'bank') {
-                switchTab('bank');
-                document.getElementById('bank-statement').value = r.statement || '';
-                document.getElementById('selected-bank').value = r.bankName || '';
-                document.querySelectorAll('input[data-sys="bank"]').forEach(el => el.value = '');
-                DENOMINATIONS.forEach((denom, i) => {
-                    if(r.details && r.details[denom]) {
-                        const c = document.querySelector(`input[data-sys="bank"][data-col="0"][data-row="${i}"]`);
-                        if(c) c.value = r.details[denom].count || '';
-                    }
-                });
-                calculateBank();
-                saveCurrentState();
-                showToast('تم استرجاع بيان البنك للتعديل', 'info');
-            }
-        }
-
-        // طباعة السند بالشكل القديم المعتمد تماماً (مطابق للصورة الثانية + إزالة التوقيعات + إضافة إجمالي القيمة المحتسبة)
-        window.printRecord = function(serial) {
-            const r = records.find(x => x.serial === serial);
-            if(!r) return;
-
-            document.getElementById('print-main-title').innerText = 'سند معاملات الخزينة';
-            document.getElementById('print-main-title').style.fontSize = '21px';
-            document.getElementById('print-date').innerText = `تاريخ المعاملة: ${r.dateStr} | رقم الحركة: ${r.serial}`;
-            const wmEl = document.getElementById('print-watermark');
-            if (wmEl) wmEl.innerText = r.operatorName || currentUser;
-
-            let diffText = 'مطابق';
-            if(r.diff > 0) diffText = `زيادة (${formatCur(r.diff)})`;
-            else if(r.diff < 0) diffText = `عجز (${formatCur(Math.abs(r.diff))})`;
-
-            let detailsHtml = '';
-            let totalComputed = 0;
-
-            if (r.type === 'window' || r.type === 'inventory') {
-                const denomKeys = Object.keys(r.details || {}).sort((a,b) => Number(b) - Number(a));
-                if (denomKeys.length > 0) {
-                    detailsHtml = `
-                        <table class="print-table-ruled" style="margin-top:8px;">
-                            <thead>
-                                <tr style="background:#f3f4f6 !important;">
-                                    <th style="font-size:13px; font-weight:900; width:18%;">الفئة</th>
-                                    <th style="font-size:13px; font-weight:900;">التفصيل</th>
-                                    <th style="font-size:13px; font-weight:900; width:24%;">إجمالي القيمة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                    `;
-                    denomKeys.forEach(denom => {
-                        const d = r.details[denom];
-                        const lVal = window.safeParseFloat(d.loose);
-                        const pVal = window.safeParseFloat(d.pack);
-                        const bVal = window.safeParseFloat(d.bundle);
-                        const rowSum = lVal + pVal + bVal;
-                        totalComputed += rowSum;
-                        const detailStr = `فراكشن: ${d.loose || 0} | باكو: ${d.pack || 0} | رزمة: ${d.bundle || 0}`;
-                        detailsHtml += `
-                            <tr>
-                                <td style="font-weight:900; font-size:13px;">${denom} ج</td>
-                                <td style="font-weight:700; font-size:12px;">${detailStr}</td>
-                                <td style="font-weight:900; font-size:13px;">${formatCur(rowSum)}</td>
-                            </tr>
-                        `;
-                    });
-                    detailsHtml += `
-                            </tbody>
-                            <tfoot>
-                                <tr style="background:#e5e7eb !important;">
-                                    <td colspan="2" style="font-weight:900; font-size:13.5px; text-align:right; padding:6px 8px;">إجمالي القيمة المحتسبة:</td>
-                                    <td style="font-weight:900; font-size:14px; padding:6px 8px;">${formatCur(totalComputed)} ج.م</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    `;
-                }
-            } else if (r.type === 'bank') {
-                const denomKeys = Object.keys(r.details || {}).sort((a,b) => Number(b) - Number(a));
-                if (denomKeys.length > 0) {
-                    detailsHtml = `
-                        <table class="print-table-ruled" style="margin-top:8px;">
-                            <thead>
-                                <tr style="background:#f3f4f6 !important;">
-                                    <th style="font-size:13px; font-weight:900;">الفئة</th>
-                                    <th style="font-size:13px; font-weight:900;">عدد الورق</th>
-                                    <th style="font-size:13px; font-weight:900;">إجمالي القيمة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                    `;
-                    denomKeys.forEach(denom => {
-                        const cVal = window.safeParseFloat(r.details[denom].count);
-                        const rowSum = cVal * Number(denom);
-                        totalComputed += rowSum;
-                        detailsHtml += `
-                            <tr>
-                                <td style="font-weight:900; font-size:13px;">${denom} ج</td>
-                                <td style="font-weight:800; font-size:13px;">${cVal}</td>
-                                <td style="font-weight:900; font-size:13px;">${formatCur(rowSum)}</td>
-                            </tr>
-                        `;
-                    });
-                    detailsHtml += `
-                            </tbody>
-                            <tfoot>
-                                <tr style="background:#e5e7eb !important;">
-                                    <td colspan="2" style="font-weight:900; font-size:13.5px; text-align:right; padding:6px 8px;">إجمالي القيمة المحتسبة:</td>
-                                    <td style="font-weight:900; font-size:14px; padding:6px 8px;">${formatCur(totalComputed)} ج.م</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    `;
-                }
-            }
-
-            document.getElementById('print-content').innerHTML = `
-                <div style="text-align:right; line-height:1.65; font-size:13.5px; font-weight:700; color:#000; margin-bottom:8px;">
-                    <div><strong>الموظف المسؤول:</strong> ${r.operatorName || currentUser}</div>
-                    <div><strong>نوع المعاملة:</strong> ${r.typeName}</div>
-                    ${r.queueNumber ? `<div><strong>رقم الدور:</strong> ${r.queueNumber}</div>` : ''}
-                    ${r.customerPhone ? `<div><strong>رقم هاتف العميل:</strong> ${r.customerPhone}</div>` : ''}
-                    <div><strong>البيان:</strong> ${r.statement}</div>
-                    <div><strong>المبلغ المطلوب:</strong> ${formatCur(r.reqTotal)} ج.م</div>
-                    <div><strong>المبلغ الفعلي المعدود:</strong> ${formatCur(r.countedTotal)} ج.م</div>
-                    <div><strong>الفارق:</strong> ${diffText}</div>
+            let html = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-right">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <span class="text-slate-700 font-extrabold text-sm block mb-1">رقم المسلسل:</span>
+                        <strong class="font-mono text-blue-600 text-sm font-black">${rec.serial}</strong>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <span class="text-slate-700 font-extrabold text-sm block mb-1">التاريخ والوقت:</span>
+                        <strong class="text-slate-700 text-sm font-bold">${dateTimeStr}</strong>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <span class="text-slate-700 font-extrabold text-sm block mb-1">نوع المعاملة:</span>
+                        <strong class="text-slate-800 text-sm font-bold">${rec.typeName || '-'}</strong>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <span class="text-slate-700 font-extrabold text-sm block mb-1">القيمة الإجمالية:</span>
+                        <strong class="text-emerald-600 text-lg font-black">${formatCur(countedVal)}</strong>
+                    </div>
                 </div>
-                ${detailsHtml}
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm text-right">
+                    <span class="text-slate-700 font-extrabold text-sm block mb-1">البيان وتفاصيل المعاملة:</span>
+                    <div class="text-slate-700 text-sm font-bold">${stmtText}</div>
+                </div>
+
+                ${detailsTableHtml}
+
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center text-sm font-bold text-slate-700 pb-2.5 border-b border-slate-200 gap-2">
+                        <span>المطلوب: <strong class="text-slate-900">${formatCur(reqVal)}</strong></span>
+                        <span>الفعلي: <strong class="text-slate-900">${formatCur(countedVal)}</strong></span>
+                    </div>
+                    <div class="text-center pt-3 text-lg font-black text-slate-900">
+                        حالة المطابقة: ${statusHtml}
+                    </div>
+                </div>
             `;
 
-            const printArea = document.getElementById('print-area');
-            printArea.classList.remove('hidden');
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => printArea.classList.add('hidden'), 600);
-            }, 150);
-        }
-
-        // ==========================================
-        // الشريط الإسلامي (التسبيح والأذكار)
-        // ==========================================
-        const ZIKR_LIST = [
-            "سبحان الله وبحمده، سبحان الله العظيم",
-            "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
-            "أستغفر الله العظيم وأتوب إليه",
-            "اللهم صل وسلم وبارك على نبينا محمد",
-            "لا حول ولا قوة إلا بالله العلي العظيم",
-            "الحمد لله حمداً كثيراً طيباً مباركاً فيه"
-        ];
-        let tasbeehCount = parseInt(localStorage.getItem('treasury_tasbeeh_count') || '0', 10);
-        let zikrIdx = 0;
-
-        window.incrementTasbeeh = function() {
-            tasbeehCount++;
-            localStorage.setItem('treasury_tasbeeh_count', tasbeehCount);
-            const el = document.getElementById('tasbeeh-counter');
-            if (el) el.innerText = tasbeehCount;
-        };
-        window.resetTasbeeh = function(e) {
-            if (e) e.stopPropagation();
-            tasbeehCount = 0;
-            localStorage.setItem('treasury_tasbeeh_count', '0');
-            const el = document.getElementById('tasbeeh-counter');
-            if (el) el.innerText = '0';
-        };
-        window.changeZikr = function() {
-            zikrIdx = (zikrIdx + 1) % ZIKR_LIST.length;
-            const el = document.getElementById('daily-zikr');
-            if (el) el.innerText = ZIKR_LIST[zikrIdx];
+            document.getElementById('view-record-content').innerHTML = html;
+            document.getElementById('btn-print-modal').onclick = () => printRecord(rec.serial);
+            document.getElementById('btn-delete-modal').onclick = () => {
+                document.getElementById('view-record-modal').classList.add('hidden');
+                deleteSingleRecord(rec.serial);
+            };
+            document.getElementById('btn-edit-modal').onclick = () => {
+                document.getElementById('view-record-modal').classList.add('hidden');
+                restoreRecordForEdit(rec.serial);
+            };
+            document.getElementById('view-record-modal').classList.remove('hidden');
+            document.getElementById('view-record-modal').classList.add('flex');
         };
 
-        // ==========================================
-        // مواقيت الصلاة + إذاعة القرآن الكريم
-        // ==========================================
-        let prayerTimesData = null;
-        let activeRadioStream = null;
-        let radioAudio = new Audio();
+        // دالة استرجاع المعاملة للتعديل وإعادة تعبئة بياناتها في النظام المختص
+        window.restoreRecordForEdit = function(serial) {
+            if (guardReadOnlyAction()) return;
+            const rec = records.find(r => r.serial === serial);
+            if (!rec) return showToast('تعذر العثور على المعاملة المطلوبة', 'error');
 
-        window.togglePrayerMenu = function() {
-            const dd = document.getElementById('prayer-dropdown');
-            if (dd) dd.classList.toggle('hidden');
-            if (!prayerTimesData) fetchPrayerTimes(false);
-        };
-
-        window.fetchPrayerTimes = async function(showMsg = false) {
-            try {
-                const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.data && data.data.timings) {
-                        prayerTimesData = data.data.timings;
-                        renderPrayerTimes();
-                        if (showMsg) showToast('تم تحديث مواقيت الصلاة بنجاح', 'success');
+            if (rec.type === 'window') {
+                switchTab('window');
+                const invContainer = document.getElementById('invoice-container');
+                if (invContainer) {
+                    invContainer.innerHTML = '';
+                    if (Array.isArray(rec.invoices) && rec.invoices.length > 0) {
+                        rec.invoices.forEach(inv => addInvoiceRow(inv.amount || '', inv.statement || ''));
+                    } else {
+                        addInvoiceRow(rec.reqTotal ? String(rec.reqTotal) : '', rec.statement || '');
                     }
                 }
-            } catch (e) {}
+                document.querySelectorAll('input[data-sys="window"]').forEach(el => el.value = '');
+                if (rec.details) {
+                    DENOMINATIONS.forEach((denom, i) => {
+                        const row = rec.details[denom];
+                        if (!row) return;
+                        const lEl = document.querySelector(`input[data-sys="window"][data-col="0"][data-row="${i}"]`);
+                        const pEl = document.querySelector(`input[data-sys="window"][data-col="1"][data-row="${i}"]`);
+                        const bEl = document.querySelector(`input[data-sys="window"][data-col="2"][data-row="${i}"]`);
+                        if (lEl && row.loose !== undefined) lEl.value = row.loose;
+                        if (pEl && row.pack !== undefined) pEl.value = row.pack;
+                        if (bEl && row.bundle !== undefined) bEl.value = row.bundle;
+                    });
+                }
+                if (document.getElementById('window-queue-input')) document.getElementById('window-queue-input').value = rec.queueNumber || '';
+                if (document.getElementById('window-customer-input')) document.getElementById('window-customer-input').value = rec.customerPhone || '';
+                calculateWindow();
+                saveCurrentState();
+                showToast('تم استرجاع عملية الشباك للتعديل بنجاح', 'success');
+            } else if (rec.type === 'inventory') {
+                switchTab('inventory');
+                const bookEl = document.getElementById('inv-book-balance');
+                if (bookEl) bookEl.value = rec.bookBalance !== undefined ? rec.bookBalance : (rec.reqTotal || '');
+                document.querySelectorAll('input[data-sys="inventory"]').forEach(el => el.value = '');
+                if (rec.details) {
+                    DENOMINATIONS.forEach((denom, i) => {
+                        const row = rec.details[denom];
+                        if (!row) return;
+                        const lEl = document.querySelector(`input[data-sys="inventory"][data-col="0"][data-row="${i}"]`);
+                        const pEl = document.querySelector(`input[data-sys="inventory"][data-col="1"][data-row="${i}"]`);
+                        const bEl = document.querySelector(`input[data-sys="inventory"][data-col="2"][data-row="${i}"]`);
+                        if (lEl && row.loose !== undefined) lEl.value = row.loose;
+                        if (pEl && row.pack !== undefined) pEl.value = row.pack;
+                        if (bEl && row.bundle !== undefined) bEl.value = row.bundle;
+                    });
+                }
+                if (Array.isArray(rec.suspenses) && rec.suspenses.length > 0) {
+                    const susContainer = document.getElementById('suspense-container');
+                    if (susContainer) {
+                        susContainer.innerHTML = '';
+                        rec.suspenses.forEach(s => addSuspenseRow(s.amount || '', s.statement || ''));
+                        saveSuspense();
+                    }
+                }
+                calculateInventory();
+                saveCurrentState();
+                showToast('تم استرجاع عملية الجرد للتعديل بنجاح', 'success');
+            } else if (rec.type === 'bank') {
+                switchTab('bank');
+                if (document.getElementById('bank-statement')) document.getElementById('bank-statement').value = rec.statement || '';
+                if (rec.bankName && document.getElementById('selected-bank')) {
+                    document.getElementById('selected-bank').value = rec.bankName;
+                    document.querySelectorAll('.bank-btn').forEach(b => {
+                        if (b.innerText.includes(rec.bankName)) {
+                            b.classList.add('border-teal-500', 'bg-teal-50');
+                            b.classList.remove('border-gray-200', 'bg-gray-50');
+                        } else {
+                            b.classList.remove('border-teal-500', 'bg-teal-50');
+                            b.classList.add('border-gray-200', 'bg-gray-50');
+                        }
+                    });
+                }
+                const depTbody = document.getElementById('bank-deposit-tbody');
+                if (depTbody && Array.isArray(rec.deposits) && rec.deposits.length > 0) {
+                    depTbody.innerHTML = '';
+                    rec.deposits.forEach(d => addBankDepositRow(d.bank || '', d.amount || '', d.owner || '', d.acc || '', d.depositor || ''));
+                }
+                document.querySelectorAll('input[data-sys="bank"]').forEach(el => el.value = '');
+                if (rec.details) {
+                    DENOMINATIONS.forEach((denom, i) => {
+                        const row = rec.details[denom];
+                        if (!row) return;
+                        const cEl = document.querySelector(`input[data-sys="bank"][data-col="0"][data-row="${i}"]`);
+                        if (cEl && row.count !== undefined) cEl.value = row.count;
+                    });
+                }
+                calculateBank();
+                saveCurrentState();
+                showToast('تم استرجاع بيان البنك للتعديل بنجاح', 'success');
+            } else {
+                showToast('هذا النوع من المعاملات للعرض فقط ولا يدعم الاسترجاع المباشر', 'info');
+            }
         };
 
-        function renderPrayerTimes() {
-            const list = document.getElementById('prayer-times-list');
-            if (!list || !prayerTimesData) return;
-            const map = [
-                { key: 'Fajr', name: 'الفجر' },
-                { key: 'Sunrise', name: 'الشروق' },
-                { key: 'Dhuhr', name: 'الظهر' },
-                { key: 'Asr', name: 'العصر' },
-                { key: 'Maghrib', name: 'المغرب' },
-                { key: 'Isha', name: 'العشاء' }
-            ];
-            list.innerHTML = map.map(p => `
-                <div class="flex justify-between items-center bg-slate-800/70 px-3 py-1.5 rounded-lg border border-slate-700/60">
-                    <span class="font-bold text-slate-200">${p.name}</span>
-                    <span class="font-mono font-black text-amber-300">${prayerTimesData[p.key]}</span>
+        // طباعة سند معاملات الخزينة مطابقاً للصورة تماماً
+        window.printRecord = function(serial) {
+            const rec = records.find(r => r.serial === serial);
+            if (!rec) return;
+
+            const titleEl = document.getElementById('print-main-title');
+            if (titleEl) titleEl.innerText = 'سند معاملات الخزينة';
+            const wmEl = document.getElementById('print-watermark');
+            if (wmEl) wmEl.innerText = rec.operator || currentUser;
+
+            const safeDate = (rec.date && rec.date !== 'undefined') ? rec.date : '';
+            const safeTime = (rec.time && rec.time !== 'undefined') ? rec.time : '';
+            const dateTimeStr = (safeDate && safeTime) ? `${safeDate} - ${safeTime}` : (safeDate || new Date(rec.timestamp || Date.now()).toLocaleString('ar-EG'));
+            const dateEl = document.getElementById('print-date');
+            if (dateEl) dateEl.innerText = `تاريخ المعاملة: ${dateTimeStr} | رقم الحركة: ${rec.serial}`;
+
+            const reqVal = window.safeParseFloat(rec.reqTotal !== undefined ? rec.reqTotal : rec.bookBalance);
+            const countedVal = window.safeParseFloat(rec.countedTotal);
+            const diffVal = window.roundFraction(rec.diff !== undefined ? rec.diff : (countedVal - reqVal));
+
+            let statusText = 'مطابق';
+            if (diffVal > 0) statusText = `زيادة (${formatCur(diffVal)})`;
+            else if (diffVal < 0) statusText = `عجز (${formatCur(Math.abs(diffVal))})`;
+
+            const stmtText = rec.statement || (rec.type === 'inventory' ? 'عملية جرد دورية' : '-');
+
+            let rowsHtml = '';
+            if (rec.details && Object.keys(rec.details).length > 0) {
+                DENOMINATIONS.forEach(denom => {
+                    const row = rec.details[denom];
+                    if (!row) return;
+                    const parts = [];
+                    let rowSum = 0;
+                    if (rec.type === 'bank' && row.count !== undefined && row.count !== '') {
+                        const cnt = window.safeParseFloat(row.count);
+                        if (cnt > 0) {
+                            parts.push(`عدد: ${Number(cnt).toLocaleString('en-US')}`);
+                            rowSum = cnt * denom;
+                        }
+                    } else {
+                        const lVal = window.safeParseFloat(row.loose);
+                        const pVal = window.safeParseFloat(row.pack);
+                        const bVal = window.safeParseFloat(row.bundle);
+                        if (row.loose && lVal > 0) { parts.push(`ف: ${Number(lVal).toLocaleString('en-US')}`); rowSum += lVal; }
+                        if (row.pack && pVal > 0) { parts.push(`ب: ${Number(pVal).toLocaleString('en-US')}`); rowSum += pVal; }
+                        if (row.bundle && bVal > 0) { parts.push(`ر: ${Number(bVal).toLocaleString('en-US')}`); rowSum += bVal; }
+                    }
+                    if (parts.length > 0 || rowSum > 0) {
+                        rowsHtml += `
+                            <tr>
+                                <td style="font-size: 16px; font-weight: 900; padding: 6px 8px;">${denom}</td>
+                                <td style="font-size: 15px; font-weight: 700; padding: 6px 8px;">${parts.join(' | ')}</td>
+                                <td style="font-size: 16px; font-weight: 900; padding: 6px 8px;">${formatCur(rowSum)}</td>
+                            </tr>
+                        `;
+                    }
+                });
+            }
+
+            let tableSection = '';
+            if (rowsHtml) {
+                tableSection = `
+                    <table class="print-table-ruled" style="margin-top: 12px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 22%; font-size: 16px; font-weight: 900; padding: 7px;">الفئة</th>
+                                <th style="width: 48%; font-size: 16px; font-weight: 900; padding: 7px;">التفصيل</th>
+                                <th style="width: 30%; font-size: 16px; font-weight: 900; padding: 7px;">إجمالي القيمة</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                        <tfoot>
+                            <tr style="background: #e5e7eb;">
+                                <td colspan="2" style="font-size: 17px; font-weight: 900; text-align: left; padding: 7px 12px;">إجمالي المبلغ:</td>
+                                <td style="font-size: 19px; font-weight: 900; padding: 7px 8px;">${formatCur(countedVal)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+            }
+
+            let bodyHtml = `
+                <div style="text-align: right; font-size: 15px; line-height: 1.85; margin: 10px 0 12px 0;">
+                    <div><strong>نوع المعاملة:</strong> ${rec.typeName || '-'}</div>
+                    <div><strong>البيان:</strong> ${stmtText}</div>
+                    <div><strong>المطلوب:</strong> ${formatCur(reqVal)}</div>
+                    <div style="font-size: 18px; font-weight: 900;"><strong>المبلغ الإجمالي المحتسب:</strong> ${formatCur(countedVal)}</div>
+                    <div><strong>الحالة:</strong> ${statusText}</div>
                 </div>
-            `).join('');
-        }
+                ${tableSection}
+            `;
+
+            document.getElementById('print-content').innerHTML = bodyHtml;
+            window.print();
+        };
+
+        // ==========================================
+        // إذاعة القرآن الكريم ومواقيت الصلاة والتسبيح
+        // ==========================================
+        let currentRadioAudio = null;
+        let activeRadioStation = null;
 
         window.toggleQuranRadio = function(station) {
             const urls = {
                 egypt: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
-                saudi: 'https://stream.radiojar.com/0tpy1h0kxtzuv'
+                saudi: 'https://stream.radiojar.com/4wqre23fytzuv'
             };
             const btnEgypt = document.getElementById('btn-radio-egypt');
             const btnSaudi = document.getElementById('btn-radio-saudi');
             btnEgypt.classList.remove('radio-active-frame');
             btnSaudi.classList.remove('radio-active-frame');
 
-            if (activeRadioStream === station) {
-                radioAudio.pause();
-                activeRadioStream = null;
+            if (activeRadioStation === station && currentRadioAudio) {
+                currentRadioAudio.pause();
+                currentRadioAudio = null;
+                activeRadioStation = null;
                 showToast('تم إيقاف إذاعة القرآن الكريم', 'info');
                 return;
             }
-            radioAudio.src = urls[station];
-            radioAudio.play().then(() => {
-                activeRadioStream = station;
-                if (station === 'egypt') btnEgypt.classList.add('radio-active-frame');
-                else btnSaudi.classList.add('radio-active-frame');
-                showToast(station === 'egypt' ? 'جاري تشغيل إذاعة القرآن الكريم (مصر)' : 'جاري تشغيل إذاعة القرآن الكريم (السعودية)', 'success');
-            }).catch(() => {
-                showToast('تعذر الاتصال ببث الإذاعة حالياً', 'error');
-            });
+            if (currentRadioAudio) currentRadioAudio.pause();
+            currentRadioAudio = new Audio(urls[station]);
+            currentRadioAudio.play().catch(() => showToast('تعذر تشغيل البث المباشر حالياً', 'error'));
+            activeRadioStation = station;
+            document.getElementById(`btn-radio-${station}`).classList.add('radio-active-frame');
+            showToast(`تم تشغيل إذاعة القرآن الكريم (${station === 'egypt' ? 'مصر' : 'السعودية'})`, 'success');
         };
 
-        // التهيئة الأولية عند تحميل الصفحة
+        window.togglePrayerMenu = function() {
+            const dd = document.getElementById('prayer-dropdown');
+            if (dd) dd.classList.toggle('hidden');
+        };
+
+        window.fetchPrayerTimes = async function(notify = false) {
+            const list = document.getElementById('prayer-times-list');
+            if (!list) return;
+            try {
+                const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
+                const json = await res.json();
+                const t = json.data.timings;
+                const prayers = [
+                    { name: 'الفجر', time: t.Fajr },
+                    { name: 'الشروق', time: t.Sunrise },
+                    { name: 'الظهر', time: t.Dhuhr },
+                    { name: 'العصر', time: t.Asr },
+                    { name: 'المغرب', time: t.Maghrib },
+                    { name: 'العشاء', time: t.Isha }
+                ];
+                list.innerHTML = prayers.map(p => `<div class="flex justify-between items-center bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700"><span class="font-bold text-slate-200">${p.name}</span><span class="font-mono font-black text-amber-300">${p.time}</span></div>`).join('');
+                if (notify) showToast('تم تحديث مواقيت الصلاة بنجاح', 'success');
+            } catch (e) {
+                list.innerHTML = '<div class="text-xs text-gray-400 text-center">تعذر جلب المواقيت حالياً</div>';
+            }
+        };
+
+        let tasbeehCount = parseInt(localStorage.getItem('treasury_tasbeeh_count') || '0', 10);
+        const azkarList = ["سبحان الله وبحمده", "سبحان الله العظيم", "أستغفر الله وأتوب إليه", "لا إله إلا الله وحده لا شريك له", "الحمد لله رب العالمين", "الله أكبر كبيراً"];
+        let zikrIdx = 0;
+
+        window.incrementTasbeeh = function() {
+            tasbeehCount++;
+            localStorage.setItem('treasury_tasbeeh_count', tasbeehCount);
+            document.getElementById('tasbeeh-counter').innerText = tasbeehCount;
+        };
+        window.resetTasbeeh = function(e) {
+            e.stopPropagation();
+            tasbeehCount = 0;
+            localStorage.setItem('treasury_tasbeeh_count', 0);
+            document.getElementById('tasbeeh-counter').innerText = 0;
+        };
+        window.changeZikr = function() {
+            zikrIdx = (zikrIdx + 1) % azkarList.length;
+            document.getElementById('daily-zikr').innerText = azkarList[zikrIdx];
+        };
+
+        // تهيئة النظام عند تحميل الصفحة
         window.addEventListener('DOMContentLoaded', () => {
             buildConfigurableCashGrid('window');
             buildConfigurableCashGrid('inventory');
+            const bankGrid = document.getElementById('bank-grid');
+            if (bankGrid) {
+                bankGrid.innerHTML = '';
+                DENOMINATIONS.forEach((denom, i) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="border border-gray-300 p-2 font-black text-xl bg-slate-50">${denom}</td>
+                        <td class="border border-gray-300 p-0 col-count">
+                            <input type="text" class="grid-input" data-sys="bank" data-col="0" data-row="${i}" onblur="evaluateInput(this); calculateBank(); saveCurrentState();">
+                        </td>
+                        <td class="border border-gray-300 p-2 font-extrabold text-lg text-gray-800 row-total" data-row="${i}">0.00</td>
+                    `;
+                    bankGrid.appendChild(tr);
+                });
+            }
             initBanks();
+            initCurrencyGrid();
             initWahaTable();
-            initCurrencies();
             setupAutoSaveListeners();
-
-            const tasbeehEl = document.getElementById('tasbeeh-counter');
-            if (tasbeehEl) tasbeehEl.innerText = tasbeehCount;
-
             fetchPrayerTimes(false);
-            syncGlobalConfigWithCloud(false);
+            const tEl = document.getElementById('tasbeeh-counter');
+            if (tEl) tEl.innerText = tasbeehCount;
         });
     </script>
 </body>
